@@ -1,0 +1,141 @@
+.shelf-page {
+  padding-bottom: 40rpx;
+}
+
+.guest-wrap {
+  padding: 34rpx 34rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 28rpx;
+}
+
+.guest-letter {
+  background: linear-gradient(115deg, #f9f6eb 12%, #f1f5ec 60%, #deeee6 100%);
+  border-radius: 36rpx;
+  padding: 44rpx 38rpx;
+}
+
+.guest-eyebrow {
+  display: block;
+  font-size: 22rpx;
+  color: #286c54;
+}
+
+.guest-h1 {
+  display: block;
+  font-size: 44rpx;
+  color: #173f32;
+  margin: 12rpx 0;
+}
+
+.guest-sub {
+  display: block;
+  font-size: 26rpx;
+  color: #436254;
+  line-height: 1.75;
+}
+
+.guest-guide {
+  justify-content: center;
+}
+
+.shelf-top {
+  margin: 20rpx 30rpx;
+  padding: 28rpx 30rpx;
+  border-radius: 32rpx;
+  background: linear-gradient(115deg, #f9f6eb 12%, #edf3ec 65%, #d9ece3 100%);
+}
+
+.quota-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.quota-strong {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--mp-ink);
+}
+
+.quota-credit {
+  font-size: 26rpx;
+  color: var(--mp-pine);
+  font-weight: 600;
+}
+
+.shelf-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 32rpx 20rpx;
+}
+
+.shelf-tab {
+  padding: 18rpx 8rpx;
+  font-size: 28rpx;
+  color: #64766b;
+  position: relative;
+}
+
+.shelf-tab-active {
+  color: var(--mp-pine);
+  font-weight: 700;
+  border-bottom: 6rpx solid #1b765d;
+}
+
+.shelf-list {
+  padding: 0 30rpx;
+}
+
+.shelf-card {
+  display: flex;
+  gap: 24rpx;
+  background-color: var(--mp-surface);
+  border-radius: 32rpx;
+  padding: 26rpx;
+  margin-bottom: 22rpx;
+  border: 1rpx solid rgba(24, 60, 46, 0.06);
+}
+
+.shelf-card-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.shelf-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.shelf-card-title {
+  font-size: 32rpx;
+  color: var(--mp-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shelf-card-sub {
+  font-size: 24rpx;
+  color: var(--mp-muted);
+}
+
+.shelf-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.task-pill {
+  background-color: #e4f1e8;
+  color: var(--mp-pine);
+  font-size: 23rpx;
+  font-weight: 600;
+  padding: 8rpx 18rpx;
+  border-radius: 26rpx;
+}

@@ -1,0 +1,84 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/library/index",
+    "pages/book/index",
+    "pages/shelf/index",
+    "pages/me/index"
+  ],
+  "subpackages": [
+    {
+      "root": "account",
+      "name": "account",
+      "pages": [
+        "auth/index",
+        "terms/index",
+        "edit/index",
+        "reader/index",
+        "addresses/index",
+        "address-edit/index",
+        "guide/index"
+      ]
+    },
+    {
+      "root": "publish",
+      "name": "publish",
+      "pages": [
+        "form/index",
+        "edit/index"
+      ]
+    },
+    {
+      "root": "flow",
+      "name": "flow",
+      "pages": [
+        "select/index",
+        "detail/index",
+        "delivery/index"
+      ]
+    }
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundTextStyle": "dark",
+    "backgroundColor": "#fcfcf9",
+    "navigationBarBackgroundColor": "#fcfcf9",
+    "navigationBarTitleText": "书屿",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#68766f",
+    "selectedColor": "#106451",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "assets/tab/home.png",
+        "selectedIconPath": "assets/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/library/index",
+        "text": "书库",
+        "iconPath": "assets/tab/library.png",
+        "selectedIconPath": "assets/tab/library-active.png"
+      },
+      {
+        "pagePath": "pages/shelf/index",
+        "text": "书架",
+        "iconPath": "assets/tab/shelf.png",
+        "selectedIconPath": "assets/tab/shelf-active.png"
+      },
+      {
+        "pagePath": "pages/me/index",
+        "text": "我的",
+        "iconPath": "assets/tab/me.png",
+        "selectedIconPath": "assets/tab/me-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

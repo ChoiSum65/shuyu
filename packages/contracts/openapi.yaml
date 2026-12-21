@@ -1,0 +1,1488 @@
+openapi: 3.1.1
+info:
+  title: 书屿 Web · M6
+  version: 0.7.0
+servers:
+  - url: /api/v1
+paths:
+  /cycles/{id}/return:
+    post:
+      operationId: post_cycles_id_return
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 发起归还
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Transfer' }
+        default:
+          description: 操作失败
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /cycles/{id}/wait:
+    post:
+      operationId: post_cycles_id_wait
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      responses:
+        '204':
+          description: 成功
+        default:
+          description: 操作失败
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /cycles/{id}/exit:
+    post:
+      operationId: post_cycles_id_exit
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      responses:
+        '204':
+          description: 成功
+        default:
+          description: 操作失败
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /legs/{leg}/dispatch:
+    post:
+      operationId: post_legs_leg_dispatch
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: leg, in: path, required: true, schema: { type: string } }
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeliveryInput' }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Transfer' }
+        default:
+          description: 操作失败
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /legs/{leg}/delivery:
+    patch:
+      operationId: patch_legs_leg_delivery
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: leg, in: path, required: true, schema: { type: string } }
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeliveryInput' }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Transfer' }
+        default:
+          description: 操作失败
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /legs/{leg}/confirm:
+    post:
+      operationId: post_legs_leg_confirm
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: leg, in: path, required: true, schema: { type: string } }
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Confirmation' }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Receipt' }
+        default:
+          description: 操作失败
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /books/{bookNo}/finish:
+    post:
+      operationId: post_books_bookNo_finish
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: bookNo, in: path, required: true, schema: { type: string } }
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StationInput' }
+      responses:
+        '204':
+          description: 成功
+        default:
+          description: 操作失败
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /me/messages:
+    get:
+      operationId: get_me_messages
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Inbox' }
+        default:
+          description: 操作失败
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /me/messages/{id}/acknowledge:
+    post:
+      operationId: post_me_messages_id_acknowledge
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      responses:
+        '204':
+          description: 成功
+        default:
+          description: 操作失败
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /me/messages/{id}/read:
+    post:
+      operationId: post_me_messages_id_read
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      responses:
+        '204':
+          description: 成功
+        default:
+          description: 操作失败
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /me/messages/read-ordinary:
+    post:
+      operationId: post_me_messages_read-ordinary
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      responses:
+        '204':
+          description: 成功
+        default:
+          description: 操作失败
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /me/books/{bookNo}/archive:
+    parameters:
+      - { name: bookNo, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: archiveImpact
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: 当前账号可执行的操作与影响
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ArchiveImpact' }
+        default:
+          description: 操作失败
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+    post:
+      operationId: applyArchive
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action, revision]
+              properties:
+                action: { $ref: '#/components/schemas/ArchiveAction' }
+                revision: { type: string }
+                reason: { enum: [书丢失了, 书严重损坏，无法继续阅读, 我不再想继续漂流了, 其他] }
+                detail: { type: string, maxLength: 100 }
+      responses:
+        '204':
+          description: 执行成功
+        default:
+          description: 操作失败
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /me/books/{bookNo}/history:
+    get:
+      operationId: get_me_books_bookNo_history
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: bookNo, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Past' }
+        default:
+          description: 操作失败
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /me/history/{bookNo}/seen:
+    put:
+      operationId: put_me_history_bookNo_seen
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: bookNo, in: path, required: true, schema: { type: string } }
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StationInput' }
+      responses:
+        '204':
+          description: 成功
+        default:
+          description: 操作失败
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /books/{bookNo}/queue/me:
+    parameters: [{ name: bookNo, in: path, required: true, schema: { type: string } }]
+    post:
+      operationId: post_books_bookNo_queue_me
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Position' }
+        default: { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: delete_books_bookNo_queue_me
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+        - { name: entryId, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: 操作完成 }
+        default: { $ref: '#/components/responses/Problem' }
+  /books/{bookNo}/candidates:
+    parameters: [{ name: bookNo, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: get_books_bookNo_candidates
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: after, in: query, schema: { type: string, format: uuid } }
+        - { name: previous, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Preview' }
+        default: { $ref: '#/components/responses/Problem' }
+  /books/{bookNo}/cycles:
+    parameters: [{ name: bookNo, in: path, required: true, schema: { type: string } }]
+    post:
+      operationId: post_books_bookNo_cycles
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Invite' }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Transfer' }
+        default: { $ref: '#/components/responses/Problem' }
+  /cycles/{cycleId}:
+    parameters: [{ name: cycleId, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: get_cycles_cycleId
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Transfer' }
+        default: { $ref: '#/components/responses/Problem' }
+  /cycles/{cycleId}/accept:
+    parameters: [{ name: cycleId, in: path, required: true, schema: { type: string } }]
+    post:
+      operationId: post_cycles_cycleId_accept
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Choice' }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Transfer' }
+        default: { $ref: '#/components/responses/Problem' }
+  /cycles/{cycleId}/decline:
+    parameters: [{ name: cycleId, in: path, required: true, schema: { type: string } }]
+    post:
+      operationId: post_cycles_cycleId_decline
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      responses:
+        '204': { description: 操作完成 }
+        default: { $ref: '#/components/responses/Problem' }
+  /cycles/{cycleId}/withdraw:
+    parameters: [{ name: cycleId, in: path, required: true, schema: { type: string } }]
+    post:
+      operationId: post_cycles_cycleId_withdraw
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      responses:
+        '204': { description: 操作完成 }
+        default: { $ref: '#/components/responses/Problem' }
+  /cycles/{cycleId}/return-address:
+    parameters: [{ name: cycleId, in: path, required: true, schema: { type: string } }]
+    put:
+      operationId: put_cycles_cycleId_return_address
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Choice' }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Transfer' }
+        default: { $ref: '#/components/responses/Problem' }
+  /home:
+    get:
+      operationId: get_home
+      parameters:
+        - { name: theme, in: query, required: false, schema: { type: string } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Home' }
+        default: { $ref: '#/components/responses/Problem' }
+  /books/{bookNo}:
+    patch:
+      operationId: patch_books_bookNo
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BookEdit' }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Created' }
+        default: { $ref: '#/components/responses/Problem' }
+    parameters: [{ $ref: '#/components/parameters/BookNo' }]
+    get:
+      operationId: getBook
+      responses:
+        '200':
+          description: 公开单册
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Book' }
+        '404': { $ref: '#/components/responses/Missing' }
+  /me/books/{bookNo}/context:
+    parameters: [{ $ref: '#/components/parameters/BookNo' }]
+    get:
+      operationId: getContext
+      description: 只读个人操作区样板。匿名请求返回访客动作，本地联调支持 Basic。
+      security: [{}, { localBasic: [] }]
+      responses:
+        '200':
+          description: 仅当前查看者可见，禁止共享缓存
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Context' }
+        '401': { description: 本地凭据无效 }
+        '404': { $ref: '#/components/responses/Missing' }
+  /session:
+    get:
+      operationId: get_session
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        default: { $ref: '#/components/responses/Problem' }
+  /auth/csrf:
+    get:
+      operationId: get_auth_csrf
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        default: { $ref: '#/components/responses/Problem' }
+  /auth/login:
+    post:
+      operationId: post_auth_login
+      parameters: [{ name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ticket' }
+        default: { $ref: '#/components/responses/Problem' }
+  /auth/switch:
+    post:
+      operationId: post_auth_switch
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Credentials' }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ticket' }
+        default: { $ref: '#/components/responses/Problem' }
+  /auth/register:
+    post:
+      operationId: post_auth_register
+      parameters: [{ name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Registration' }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ticket' }
+        default: { $ref: '#/components/responses/Problem' }
+  /auth/complete:
+    post:
+      operationId: post_auth_complete
+      parameters: [{ name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Ticket' }
+      responses:
+        '204':
+          description: 成功
+        default: { $ref: '#/components/responses/Problem' }
+  /auth/logout:
+    post:
+      operationId: post_auth_logout
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }]
+      responses:
+        '204':
+          description: 成功
+        default: { $ref: '#/components/responses/Problem' }
+  /me:
+    get:
+      operationId: get_me
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mine' }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/footprints:
+    get:
+      operationId: get_me_footprints
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Footprints' }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/profile:
+    patch:
+      operationId: patch_me_profile
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfileEdit' }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Identity' }
+        default: { $ref: '#/components/responses/Problem' }
+  /readers/{publicId}:
+    parameters: [{ name: publicId, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: get_readers_publicId
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+        default: { $ref: '#/components/responses/Problem' }
+  /regions:
+    get:
+      operationId: get_regions
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Regions' }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/addresses:
+    get:
+      operationId: get_me_addresses
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Addresses' }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: post_me_addresses
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AddressInput' }
+      responses:
+        '201':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Address' }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/addresses/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: get_me_addresses_id
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Address' }
+        default: { $ref: '#/components/responses/Problem' }
+    patch:
+      operationId: patch_me_addresses_id
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AddressInput' }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Address' }
+        default: { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: delete_me_addresses_id
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }]
+      responses:
+        '204':
+          description: 成功
+        default: { $ref: '#/components/responses/Problem' }
+  /me/addresses/{id}/default:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    put:
+      operationId: put_me_addresses_id_default
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Address' }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/bookmarks/{bookNo}:
+    parameters: [{ $ref: '#/components/parameters/BookNo' }]
+    put:
+      operationId: putBookmark
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }]
+      responses:
+        '204': { description: 成功 }
+        default: { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: deleteBookmark
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }]
+      responses:
+        '204': { description: 成功 }
+        default: { $ref: '#/components/responses/Problem' }
+  /editions/lookup:
+    get:
+      operationId: get_editions_lookup
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: isbn, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Lookup' }
+        default: { $ref: '#/components/responses/Problem' }
+  /media:
+    post:
+      operationId: post_media
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/png: { schema: { type: string, format: binary } }
+          image/webp: { schema: { type: string, format: binary } }
+      responses:
+        '201':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Asset' }
+        default: { $ref: '#/components/responses/Problem' }
+  /media/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: get_media_id
+      parameters:
+        - { name: thumb, in: query, required: false, schema: { type: boolean } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        default: { $ref: '#/components/responses/Problem' }
+    delete:
+      operationId: delete_media_id
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }]
+      responses:
+        '204':
+          description: 成功
+        default: { $ref: '#/components/responses/Problem' }
+  /books:
+    get:
+      operationId: get_books
+      parameters:
+        - { name: q, in: query, required: false, schema: { type: string } }
+        - { name: mode, in: query, required: false, schema: { type: string } }
+        - { name: status, in: query, required: false, schema: { enum: [ACTIVE, ALL, NO_QUEUE, DRIFT_READY, DRIFT_TRANSIT, DRIFT_READING, LOAN_READY, LOAN_OUT, TREASURED, UNLISTED] } }
+        - { name: city, in: query, required: false, schema: { type: string } }
+        - { name: category, in: query, required: false, schema: { type: string } }
+        - { name: sort, in: query, required: false, schema: { type: string } }
+        - { name: page, in: query, required: false, schema: { type: integer } }
+        - { name: pageSize, in: query, required: false, schema: { type: integer } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BookPage' }
+        default: { $ref: '#/components/responses/Problem' }
+    post:
+      operationId: post_books
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Draft' }
+      responses:
+        '201':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Created' }
+        default: { $ref: '#/components/responses/Problem' }
+  /books/count:
+    get:
+      operationId: get_books_count
+      parameters:
+        - { name: q, in: query, required: false, schema: { type: string } }
+        - { name: mode, in: query, required: false, schema: { type: string } }
+        - { name: status, in: query, required: false, schema: { enum: [ACTIVE, ALL, NO_QUEUE, DRIFT_READY, DRIFT_TRANSIT, DRIFT_READING, LOAN_READY, LOAN_OUT, TREASURED, UNLISTED] } }
+        - { name: city, in: query, required: false, schema: { type: string } }
+        - { name: category, in: query, required: false, schema: { type: string } }
+        - { name: sort, in: query, required: false, schema: { type: string } }
+        - { name: page, in: query, required: false, schema: { type: integer } }
+        - { name: pageSize, in: query, required: false, schema: { type: integer } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Estimate' }
+        default: { $ref: '#/components/responses/Problem' }
+  /books/random:
+    get:
+      operationId: get_books_random
+      parameters:
+        - { name: exclude, in: query, required: false, schema: { type: string } }
+        - { name: size, in: query, required: false, schema: { type: integer } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Selection' }
+        default: { $ref: '#/components/responses/Problem' }
+  /books/{bookNo}/queue:
+    parameters: [{ name: bookNo, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: get_books_bookNo_queue
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Line' }
+        default: { $ref: '#/components/responses/Problem' }
+  /books/{bookNo}/journey:
+    parameters: [{ name: bookNo, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: get_books_bookNo_journey
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Journey' }
+        default: { $ref: '#/components/responses/Problem' }
+  /books/{bookNo}/neighbors:
+    parameters: [{ name: bookNo, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: get_books_bookNo_neighbors
+      parameters:
+        - { name: q, in: query, required: false, schema: { type: string } }
+        - { name: mode, in: query, required: false, schema: { type: string } }
+        - { name: status, in: query, required: false, schema: { enum: [ACTIVE, ALL, NO_QUEUE, DRIFT_READY, DRIFT_TRANSIT, DRIFT_READING, LOAN_READY, LOAN_OUT, TREASURED, UNLISTED] } }
+        - { name: city, in: query, required: false, schema: { type: string } }
+        - { name: category, in: query, required: false, schema: { type: string } }
+        - { name: sort, in: query, required: false, schema: { type: string } }
+        - { name: page, in: query, required: false, schema: { type: integer } }
+        - { name: pageSize, in: query, required: false, schema: { type: integer } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Neighbors' }
+        default: { $ref: '#/components/responses/Problem' }
+  /cities/{code}/books:
+    parameters: [{ name: code, in: path, required: true, schema: { type: string } }]
+    get:
+      operationId: get_cities_code_books
+      parameters:
+        - { name: page, in: query, required: false, schema: { type: integer } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Visit' }
+        default: { $ref: '#/components/responses/Problem' }
+  /home/activity:
+    get:
+      operationId: get_home_activity
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Selection' }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/home:
+    get:
+      operationId: get_me_home
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Selection' }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/home/random:
+    get:
+      operationId: get_me_home_random
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: exclude, in: query, required: false, schema: { type: string } }
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Selection' }
+        default: { $ref: '#/components/responses/Problem' }
+  /me/book-contexts:
+    get:
+      operationId: get_me_book-contexts
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Relations' }
+        default: { $ref: '#/components/responses/Problem' }
+components:
+  parameters:
+    BookNo:
+      name: bookNo
+      in: path
+      required: true
+      schema: { type: string, pattern: '^B[0-9]{8}$' }
+  securitySchemes:
+    sessionCookie: { type: apiKey, in: cookie, name: SHUYU }
+    localBasic: { type: http, scheme: basic }
+  responses:
+    Problem:
+      description: 请求失败
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Missing:
+      description: 单册不存在
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message]
+            properties:
+              code: { const: BOOK_NOT_FOUND }
+              message: { type: string }
+  schemas:
+    Stage: { enum: [INVITED, AWAITING_DISPATCH, IN_TRANSIT, ON_LOAN, AWAITING_RETURN, RETURN_IN_TRANSIT] }
+    DeliveryInput:
+      type: object
+      required: [method]
+      properties:
+        addressVersion: { type: [string, 'null'], format: uuid }
+        method: { enum: [EXPRESS, IN_PERSON] }
+        tracking: { type: string }
+        revision: { type: string, format: uuid }
+    Confirmation:
+      type: object
+      required: [revision]
+      properties:
+        revision: { type: string, format: uuid }
+    Receipt:
+      type: object
+      required: [bookNo, station]
+      properties:
+        bookNo: { type: string }
+        station: { type: integer }
+    StationInput:
+      type: object
+      required: [station]
+      properties:
+        station: { type: integer, minimum: 1 }
+        exitedAt: { type: [string, 'null'], format: date-time }
+    Delivery:
+      type: object
+      required: [method, tracking, revision, deliveredAt, manualAt, autoAt]
+      properties:
+        method: { enum: [EXPRESS, IN_PERSON] }
+        tracking: { type: [string, 'null'] }
+        revision: { type: string }
+        deliveredAt: { type: string, format: date-time }
+        manualAt: { type: string, format: date-time }
+        autoAt: { type: string, format: date-time }
+    Past:
+      type: object
+      required: [bookNo, mine, station, receivedAt, latestAt, unseen, updateLabel, days]
+      properties:
+        bookNo: { type: string }
+        mine: { type: integer }
+        station: { type: integer }
+        receivedAt: { type: string }
+        latestAt: { type: string }
+        days: { type: integer }
+        unseen: { type: boolean }
+        updateLabel: { type: string }
+        exitedAt: { type: [string, 'null'], format: date-time }
+    Inbox:
+      type: array
+      items:
+        type: object
+        required: [id, bookNo, title, sender, cycleId, createdAt, unread, important, reroute, address]
+        properties:
+          important: { type: boolean }
+          reroute: { type: boolean }
+          address: { anyOf: [{ $ref: '#/components/schemas/Snapshot' }, { type: 'null' }] }
+          id: { type: string }
+          bookNo: { type: string }
+          title: { type: string }
+          sender: { type: string }
+          cycleId: { type: [string, 'null'] }
+          createdAt: { type: string }
+          unread: { type: boolean }
+    Quota:
+      type: object
+      required: [contributed, graceUntil, credits, used]
+      properties:
+        contributed: { type: boolean }
+        graceUntil: { type: [string, 'null'], format: date-time }
+        credits: { type: integer }
+        used: { type: integer }
+    Task:
+      type: object
+      required: [bookNo, title, label, cycleId]
+      properties:
+        bookNo: { type: string }
+        title: { type: string }
+        label: { type: string }
+        cycleId: { type: string }
+    Position:
+      type: object
+      required: [position]
+      properties:
+        position: { type: integer }
+    Candidate:
+      type: object
+      required: [entryId, position, total, revision, reader]
+      properties:
+        entryId: { type: string }
+        position: { type: integer }
+        total: { type: integer }
+        revision: { type: integer }
+        reader: { $ref: '#/components/schemas/PublicReader' }
+    Preview:
+      type: object
+      required: [candidate]
+      properties:
+        candidate: { anyOf: [{ $ref: '#/components/schemas/Candidate' }, { type: 'null' }] }
+    Invite:
+      type: object
+      required: [entryId, position, revision]
+      properties:
+        entryId: { type: string }
+        position: { type: integer }
+        revision: { type: integer }
+        addressId: { type: [string, 'null'] }
+    Choice:
+      type: object
+      required: [addressId]
+      properties:
+        addressId: { type: string }
+    Snapshot:
+      type: object
+      required: [name, phone, province, city, district, detail]
+      properties:
+        name: { type: string }
+        phone: { type: string }
+        province: { type: string }
+        city: { type: string }
+        district: { type: string }
+        detail: { type: string }
+    Transfer:
+      type: object
+      required: [cycleId, bookNo, phase, sending, sender, recipient, respondBy, dispatchBy, serverTime, block, graceUntil, outbound, returnAddress, legId, waiting, delivery, owner, addressVersion, changes]
+      properties:
+        owner: { type: boolean }
+        addressVersion: { type: [string, 'null'], format: uuid }
+        changes: { $ref: '#/components/schemas/Inbox' }
+        cycleId: { type: string }
+        bookNo: { type: string }
+        phase: { $ref: '#/components/schemas/Stage' }
+        sending: { type: boolean }
+        sender: { $ref: '#/components/schemas/PublicReader' }
+        recipient: { $ref: '#/components/schemas/PublicReader' }
+        respondBy: { type: [string, 'null'], format: date-time }
+        dispatchBy: { type: [string, 'null'], format: date-time }
+        serverTime: { type: string }
+        block: { type: string }
+        graceUntil: { type: [string, 'null'], format: date-time }
+        outbound: { anyOf: [{ $ref: '#/components/schemas/Snapshot' }, { type: 'null' }] }
+        returnAddress: { anyOf: [{ $ref: '#/components/schemas/Snapshot' }, { type: 'null' }] }
+        legId: { type: [string, 'null'] }
+        waiting: { type: boolean }
+        delivery: { anyOf: [{ $ref: '#/components/schemas/Delivery' }, { type: 'null' }] }
+    Draft:
+      type: object
+      required: [requestId, isbn, title, author, publisher, year, category, province, city, mode, conditions, conditionNote, note, photos]
+      properties:
+        requestId: { type: string }
+        isbn: { type: string }
+        title: { type: string }
+        author: { type: string }
+        publisher: { type: string }
+        year: { type: string }
+        category: { type: string }
+        province: { type: string }
+        city: { type: string }
+        mode: { type: string }
+        conditions: { type: array, items: { type: string } }
+        conditionNote: { type: string }
+        note: { type: string }
+        photos: { type: array, items: { type: string } }
+    BookEdit:
+      type: object
+      required: [note, photos]
+      properties:
+        note: { type: string }
+        photos: { type: array, items: { type: string } }
+    Created:
+      type: object
+      required: [bookNo]
+      properties:
+        bookNo: { type: string }
+    Match:
+      type: object
+      required: [title, author, publisher, year, category, coverKey]
+      properties:
+        title: { type: string }
+        author: { type: string }
+        publisher: { type: string }
+        year: { type: string }
+        category: { type: string }
+        coverKey: { type: [string, 'null'] }
+    Lookup:
+      type: object
+      required: [isbn]
+      properties:
+        isbn: { type: string }
+        edition: { $ref: '#/components/schemas/Match' }
+    Asset:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string }
+    BookPage:
+      type: object
+      required: [items, total, page, pageSize, noQueue, fallback, cities]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Book' } }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+        noQueue: { type: boolean }
+        fallback: { type: boolean }
+        cities: { type: array, items: { type: string } }
+    Estimate:
+      type: object
+      required: [total, noQueue]
+      properties:
+        total: { type: integer }
+        noQueue: { type: boolean }
+    Stats:
+      type: object
+      required: [books, readers, trips, cities]
+      properties:
+        books: { type: integer }
+        readers: { type: integer }
+        trips: { type: integer }
+        cities: { type: array, items: { type: string } }
+    Home:
+      type: object
+      required: [items, stats]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Book' } }
+        stats: { $ref: '#/components/schemas/Stats' }
+    Selection:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Book' } }
+    Neighbors:
+      type: object
+      required: [items, related]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Book' } }
+        related: { type: array, items: { $ref: '#/components/schemas/Book' } }
+    Visit:
+      type: object
+      required: [here, past]
+      properties:
+        here: { type: array, items: { $ref: '#/components/schemas/Book' } }
+        past: { type: array, items: { $ref: '#/components/schemas/Book' } }
+    PublicReader:
+      type: object
+      required: [publicId, name, avatar]
+      properties:
+        publicId: { type: string }
+        name: { type: string }
+        avatar: { type: integer }
+    Line:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/PublicReader' } }
+    Journey:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Station' } }
+    Relationship:
+      type: object
+      required: [bookNo, saved, held, published, queued]
+      properties:
+        bookNo: { type: string }
+        saved: { type: boolean }
+        held: { type: boolean }
+        published: { type: boolean }
+        queued: { type: boolean }
+    Relations:
+      type: object
+      required: [items, city]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Relationship' } }
+        city: { type: string }
+    Session:
+      type: object
+      additionalProperties: false
+      required: [user, csrf, agreementVersion, strictPassword]
+      properties:
+        user: { anyOf: [{ $ref: '#/components/schemas/User' }, { type: 'null' }] }
+        csrf: { type: string }
+        agreementVersion: { type: string }
+        strictPassword: { type: boolean }
+    User:
+      type: object
+      additionalProperties: false
+      required: [publicId, name, avatar, unread]
+      properties:
+        publicId: { type: string }
+        name: { type: string }
+        avatar: { type: integer }
+        unread: { type: integer, minimum: 0 }
+    Credentials:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string }
+    Registration:
+      type: object
+      additionalProperties: false
+      required: [email, password, confirm, agreementVersion]
+      properties:
+        email: { type: string }
+        password: { type: string }
+        confirm: { type: string }
+        agreementVersion: { type: string }
+    Ticket:
+      type: object
+      additionalProperties: false
+      required: [ticket]
+      properties:
+        ticket: { type: string }
+    Identity:
+      type: object
+      additionalProperties: false
+      required: [publicId, name, avatar, bio]
+      properties:
+        publicId: { type: string }
+        name: { type: string }
+        avatar: { type: integer }
+        bio: { type: string }
+    ProfileEdit:
+      type: object
+      additionalProperties: false
+      required: [name, avatar, bio]
+      properties:
+        name: { type: string }
+        avatar: { type: integer }
+        bio: { type: string }
+    Entry:
+      type: object
+      additionalProperties: false
+      required: [bookNo, title, author, mode, coverKey, publicStatus, kind, city, currentCity, note, trips, day]
+      properties:
+        bookNo: { type: string }
+        title: { type: string }
+        author: { type: string }
+        mode: { type: string }
+        coverKey: { anyOf: [{ type: string }, { type: 'null' }] }
+        publicStatus: { enum: [DRIFT_READY, DRIFT_TRANSIT, DRIFT_READING, LOAN_READY, LOAN_OUT, UNLISTED, TREASURED] }
+        kind: { enum: [PUBLISH, RECEIVE] }
+        city: { type: string }
+        photo: { type: [string, 'null'] }
+        currentCity: { type: string }
+        note: { type: string }
+        trips: { type: integer }
+        day: { type: string }
+    Peer:
+      type: object
+      additionalProperties: false
+      required: [publicId, name, avatar, title]
+      properties:
+        publicId: { type: string }
+        name: { type: string }
+        avatar: { type: integer }
+        title: { type: string }
+    Profile:
+      type: object
+      additionalProperties: false
+      required: [reader, sent, received, places, entries, peers]
+      properties:
+        reader: { $ref: '#/components/schemas/Identity' }
+        sent: { type: integer }
+        received: { type: integer }
+        places: { type: integer }
+        entries: { type: array, items: { $ref: '#/components/schemas/Entry' } }
+        peers: { type: array, items: { $ref: '#/components/schemas/Peer' } }
+    ArchiveAction: { enum: [UNLIST, RESTORE, ANONYMIZE, DELETE] }
+    ArchiveImpact:
+      type: object
+      required: [actions, revision, queueSize, records, owner, loanOut, pause, waiting, credits, after, full]
+      properties:
+        actions: { type: array, items: { $ref: '#/components/schemas/ArchiveAction' } }
+        revision: { type: string }
+        queueSize: { type: integer }
+        records: { type: integer }
+        owner: { type: boolean }
+        loanOut: { type: boolean }
+        pause: { type: boolean }
+        waiting: { type: boolean }
+        credits: { type: integer }
+        after: { type: integer }
+        full: { type: boolean }
+    Mine:
+      type: object
+      additionalProperties: false
+      required: [profile, shelf, waiting, pending, saved, used, credits, unread, quota, tasks, past, erasable]
+      properties:
+        profile: { $ref: '#/components/schemas/Profile' }
+        shelf: { type: array, items: { type: string } }
+        waiting: { type: array, items: { type: string } }
+        saved: { type: array, items: { type: string } }
+        pending: { type: array, items: { type: string } }
+        quota: { $ref: '#/components/schemas/Quota' }
+        erasable: { type: array, items: { type: string } }
+        past: { type: array, items: { $ref: '#/components/schemas/Past' } }
+        tasks: { type: array, items: { $ref: '#/components/schemas/Task' } }
+        used: { type: integer }
+        credits: { type: integer }
+        unread: { type: integer }
+    Footprints:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Entry' } }
+    Region:
+      type: object
+      additionalProperties: false
+      required: [province, city, districts]
+      properties:
+        province: { type: string }
+        city: { type: string }
+        districts: { type: array, items: { type: string } }
+    Regions:
+      type: object
+      additionalProperties: false
+      required: [version, items]
+      properties:
+        version: { type: string }
+        items: { type: array, items: { $ref: '#/components/schemas/Region' } }
+    AddressInput:
+      type: object
+      additionalProperties: false
+      required: [name, phone, province, city, district, detail, tag, primary]
+      properties:
+        name: { type: string }
+        phone: { type: string }
+        province: { type: string }
+        city: { type: string }
+        district: { type: string }
+        detail: { type: string }
+        tag: { type: string }
+        primary: { type: boolean }
+    Address:
+      type: object
+      additionalProperties: false
+      required: [id, name, phone, province, city, district, detail, tag, primary]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        phone: { type: string }
+        province: { type: string }
+        city: { type: string }
+        district: { type: string }
+        detail: { type: string }
+        tag: { type: string }
+        primary: { type: boolean }
+    Addresses:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Address' } }
+    Problem:
+      type: object
+      additionalProperties: false
+      required: [code, message, requestId, fieldErrors]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        requestId: { type: string }
+        fieldErrors: { type: object, additionalProperties: { type: string } }
+    Edition:
+      type: object
+      required: [title, author]
+      properties:
+        title: { type: string }
+        author: { type: string }
+    Station:
+      type: object
+      additionalProperties: false
+      required: [city, reader, date, kind]
+      properties:
+        city: { type: string }
+        reader: { type: string }
+        avatar: { type: integer }
+        message: { type: string }
+        readerId: { type: [string, 'null'] }
+        date: { type: string, format: date }
+        kind: { enum: [PUBLISH, RECEIVE, RETURN] }
+    Book:
+      allOf:
+        - { $ref: '#/components/schemas/Edition' }
+        - type: object
+          required: [bookNo, mode, publicStatus, note, coverKey, queueSize, stations, category, isbn, publisher, year, conditions, conditionNote, photos, publishedAt, updatedAt, stayDays, exitReason]
+          properties:
+            bookNo: { type: string, pattern: '^B[0-9]{8}$' }
+            mode: { enum: [DRIFT, LOAN] }
+            publicStatus: { enum: [DRIFT_READY, DRIFT_READING, DRIFT_TRANSIT, LOAN_READY, LOAN_OUT, UNLISTED, TREASURED] }
+            note: { type: string }
+            authorCountry: { type: [string, 'null'], description: 书目中标注的作者国别 }
+            synopsis: { type: [string, 'null'], description: 书目简介，与读者寄语分开展示 }
+            coverKey: { type: [string, 'null'] }
+            category: { type: string }
+            isbn: { type: [string, 'null'] }
+            publisher: { type: string }
+            year: { type: string }
+            conditions: { type: array, items: { type: string } }
+            conditionNote: { type: string }
+            photos: { type: array, items: { type: string } }
+            publishedAt: { type: string }
+            updatedAt: { type: string }
+            lastEventAt: { type: string, description: 最近一次公开上架、接书或归还签收时间 }
+            stayDays: { type: integer }
+            exitReason: { type: string }
+            exitedAt: { type: [string, 'null'], format: date-time }
+            queueSize: { type: integer, minimum: 0 }
+            stations:
+              type: array
+              minItems: 1
+              items: { $ref: '#/components/schemas/Station' }
+      unevaluatedProperties: false
+    Phase:
+      enum: [INVITED, AWAITING_DISPATCH, IN_TRANSIT, ON_LOAN, AWAITING_RETURN, RETURN_IN_TRANSIT, CLOSED]
+    Context:
+      type: object
+      additionalProperties: false
+      required: [bookNo, role, action, queuePosition, respondBy]
+      properties:
+        bookNo: { type: string, pattern: '^B[0-9]{8}$' }
+        role: { enum: [GUEST, OWNER, HOLDER, INVITEE, QUEUED, READER] }
+        action: { enum: [LOGIN, PROGRESS, MANAGE, RESPOND, EXPIRED, POSITION, VIEW, ARCHIVE, DISPATCH, WAIT_DISPATCH, TRACK, RECEIVE, LENDING, BORROWING, WAIT_RETURN, SEND_BACK, TRACK_RETURN, RECEIVE_RETURN] }
+        entryId: { type: [string, 'null'] }
+        cycleId: { type: [string, 'null'] }
+        dispatchBy: { type: [string, 'null'] }
+        serverTime: { type: [string, 'null'] }
+        graceUntil: { type: [string, 'null'] }
+        block: { type: string }
+        ownCopy: { type: boolean }
+        credits: { type: [integer, 'null'] }
+        queuePosition: { type: [integer, 'null'], minimum: 1 }
+        respondBy: { type: [string, 'null'], format: date-time }

@@ -1,0 +1,28 @@
+{
+  "name": "shuyu",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "type": "module",
+  "scripts": {
+    "contracts:generate": "node packages/contracts/generate.mjs",
+    "contracts:check": "node packages/contracts/generate.mjs --check",
+    "check": "node ops/release/check.mjs && pnpm contracts:check && pnpm --filter @shuyu/web typecheck && vitest run packages",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "dev": "pnpm --filter @shuyu/web dev",
+    "build": "pnpm --filter @shuyu/web build",
+    "mp:check": "pnpm --filter @shuyu/miniprogram check",
+    "mp:build": "pnpm --filter @shuyu/miniprogram build",
+    "mp:e2e": "pnpm --filter @shuyu/miniprogram e2e",
+    "mp1:e2e": "pnpm --filter @shuyu/miniprogram e2e:mp1",
+    "mp2:e2e": "pnpm --filter @shuyu/miniprogram e2e:mp2",
+    "mp3:e2e": "pnpm --filter @shuyu/miniprogram e2e:mp3"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.10.1",
+    "yaml": "2.8.2",
+    "ajv": "8.17.1",
+    "@playwright/test": "1.58.2",
+    "vitest": "4.0.18",
+    "typescript": "5.9.3"
+  }
+}

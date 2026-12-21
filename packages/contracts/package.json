@@ -1,0 +1,9 @@
+{
+  "name": "@shuyu/contracts",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./generated/api.d.ts",
+    "./miniprogram": "./generated/miniprogram.d.ts"
+  }
+}

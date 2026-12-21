@@ -1,0 +1,54 @@
+<view class="subpage-bg addr-page">
+  <shuyu-nav mode="sub" title="{{chooseMode ? '选择本次地址' : '地址管理'}}" backLabel="返回" />
+
+  <view class="addr-body">
+    <text class="addr-book-summary">{{ownerName}}的地址簿 · {{items.length}} 个地址</text>
+
+    <block wx:if="{{loadError && !items.length}}">
+      <empty-state
+        title="暂时无法加载地址簿"
+        desc="请检查网络连接后再试。"
+        actionText="重新加载"
+        bind:action="onRetry"
+      />
+    </block>
+
+    <block wx:elif="{{items.length}}">
+      <view wx:for="{{items}}" wx:key="id" class="panel">
+        <view class="addr-main" data-id="{{item.id}}" bindtap="onPickAddress">
+          <view class="addr-copy">
+            <view class="addr-head">
+              <text class="addr-name">{{item.name}}</text>
+              <text class="addr-phone">{{item.phone}}</text>
+              <text wx:if="{{item.primary}}" class="primary-pill">默认</text>
+              <text wx:if="{{item.tag}}" class="mode-tag">{{item.tag}}</text>
+            </view>
+            <text class="addr-detail">{{item.regionLine}}</text>
+          </view>
+          <text wx:if="{{chooseMode}}" class="addr-check">{{chosenId === item.id ? '✓' : '›'}}</text>
+        </view>
+        <view class="addr-foot">
+          <text wx:if="{{item.primary}}" class="addr-default">默认地址</text>
+          <view wx:else class="btn-link" data-id="{{item.id}}" bindtap="onSetDefault">设为默认</view>
+          <view class="btn-link" data-id="{{item.id}}" bindtap="onEditAddress">编辑</view>
+          <view class="btn-link addr-del" data-id="{{item.id}}" bindtap="onDeleteAddress">删除</view>
+        </view>
+      </view>
+    </block>
+
+    <empty-state
+      wx:elif="{{!loading}}"
+      title="还没有收件地址"
+      desc="接书或借出时可直接选择已保存地址。修改地址簿不会影响已确认的交接快照。"
+      actionText="新增地址"
+      bind:action="onAddAddress"
+    />
+
+    <text class="note-text">修改地址簿不会更改已确认的交接信息。借阅归还地址请在该次借阅详情中单独变更。</text>
+  </view>
+
+  <view class="safe-bottom-spacer"></view>
+  <view wx:if="{{items.length}}" class="fixed-footer">
+    <button class="btn-primary" bindtap="onAddAddress" hover-class="btn-primary-hover">＋ 新增地址</button>
+  </view>
+</view>

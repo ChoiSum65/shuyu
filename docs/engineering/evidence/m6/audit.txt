@@ -1,0 +1,28 @@
+  action   | events | bad_active_count | bad_pause | bad_penalty 
+-----------+--------+------------------+-----------+-------------
+ ANONYMIZE |      5 |                0 |         0 |           0
+ DELETE    |      3 |                0 |         0 |           0
+ RESTORE   |      9 |                0 |         0 |           0
+ UNLIST    |     17 |                0 |         0 |           0
+(4 rows)
+
+ deleted | reserved | remaining_copies 
+---------+----------+------------------
+       3 |        3 |                0
+(1 row)
+
+ visible_old_signatures 
+------------------------
+                      0
+(1 row)
+
+ archived_active_queue_entries 
+-------------------------------
+                             0
+(1 row)
+
+ below_floor 
+-------------
+           0
+(1 row)
+

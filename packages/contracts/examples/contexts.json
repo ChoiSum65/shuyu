@@ -1,0 +1,30 @@
+[
+  {
+    "bookNo": "B00003821",
+    "role": "GUEST",
+    "action": "LOGIN",
+    "queuePosition": null,
+    "respondBy": null
+  },
+  {
+    "bookNo": "B00003821",
+    "role": "HOLDER",
+    "action": "PROGRESS",
+    "queuePosition": null,
+    "respondBy": null
+  },
+  {
+    "bookNo": "B00003821",
+    "role": "INVITEE",
+    "action": "RESPOND",
+    "queuePosition": 2,
+    "respondBy": "2026-12-20T08:00:00Z"
+  },
+  {
+    "bookNo": "B00003821",
+    "role": "QUEUED",
+    "action": "POSITION",
+    "queuePosition": 1,
+    "respondBy": null
+  }
+]

@@ -1,0 +1,8 @@
+packages:
+  - frontend/web
+  - frontend/miniprogram
+  - packages/*
+allowBuilds:
+  esbuild: true
+  sharp: false
+  vue-demi: false

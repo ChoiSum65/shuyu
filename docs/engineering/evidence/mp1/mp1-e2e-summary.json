@@ -1,0 +1,85 @@
+{
+  "executedAt": "2026-12-21T08:17:23.117Z",
+  "schema": "test_mp1_e2e_86f5457b60d8",
+  "checks": {
+    "guestPublicReaderAnd404": {
+      "ok": true,
+      "seededReaderId": "island",
+      "seededName": "南风"
+    },
+    "crossClientProfileSyncAndPrivacy": {
+      "ok": true,
+      "publicIdA": "r_7eeaca98951948df9b08258720a1b10e",
+      "name": "林间慢读",
+      "avatar": 7
+    },
+    "addressBookLifecycle": {
+      "ok": true,
+      "rePromotedDefaultId": "5d1a077e-4d5f-40aa-abbb-b28171855e4e"
+    },
+    "switchAccountAndE10Isolation": {
+      "ok": true,
+      "failedSwitchPreservedAlpha": true,
+      "oldTokenRevoked401": true,
+      "crossAddressDenied404": true
+    }
+  },
+  "responsiveChecks": {
+    "auth_390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "auth_360": {
+      "overflowX": false,
+      "scrollWidth": 360,
+      "clientWidth": 360
+    },
+    "me_390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "me_360": {
+      "overflowX": false,
+      "scrollWidth": 360,
+      "clientWidth": 360
+    },
+    "me_430": {
+      "overflowX": false,
+      "scrollWidth": 430,
+      "clientWidth": 430
+    },
+    "edit_390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "reader_390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "addresses_390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "addresses_360": {
+      "overflowX": false,
+      "scrollWidth": 360,
+      "clientWidth": 360
+    }
+  },
+  "screenshots": [
+    "mp-auth-390.png",
+    "mp-auth-360.png",
+    "mp-me-390.png",
+    "mp-me-360.png",
+    "mp-me-430.png",
+    "mp-edit-390.png",
+    "mp-reader-390.png",
+    "mp-addresses-390.png",
+    "mp-addresses-360.png"
+  ]
+}

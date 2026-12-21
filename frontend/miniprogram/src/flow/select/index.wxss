@@ -1,0 +1,91 @@
+.flow-body {
+  padding: 24rpx 30rpx;
+}
+
+.flight-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin: 26rpx 0 32rpx;
+  position: relative;
+}
+
+.flight-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+  font-size: 22rpx;
+  color: #7e8a81;
+}
+
+.flight-dot {
+  width: 50rpx;
+  height: 50rpx;
+  border-radius: 50%;
+  background-color: var(--mp-surface);
+  border: 2rpx solid #dae5db;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, serif;
+  font-size: 25rpx;
+}
+
+.flight-here {
+  color: var(--mp-pine);
+  font-weight: 600;
+}
+
+.flight-here .flight-dot {
+  background-color: var(--mp-pine);
+  border-color: var(--mp-pine);
+  color: #ffffff;
+  box-shadow: 0 0 0 8rpx #d9ece1;
+}
+
+.candidate-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32rpx 24rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(180deg, rgba(244, 246, 239, 0.7), #f2f6eb);
+}
+
+.cand-avatar {
+  width: 120rpx;
+  height: 120rpx;
+  font-size: 46rpx;
+}
+
+.cand-name {
+  font-size: 38rpx;
+  color: var(--mp-ink);
+  margin-top: 16rpx;
+}
+
+.cand-rank {
+  font-size: 25rpx;
+  color: #64796b;
+  margin-top: 10rpx;
+}
+
+.skipper-row {
+  display: flex;
+  justify-content: space-evenly;
+  margin-top: 20rpx;
+}
+
+.addr-pick-panel {
+  margin-top: 26rpx;
+}
+
+.addr-strong {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--mp-ink);
+  margin-bottom: 8rpx;
+}

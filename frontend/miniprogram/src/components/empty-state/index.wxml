@@ -1,0 +1,8 @@
+<view class="empty-wrap">
+  <view class="empty-icon">📖</view>
+  <text class="empty-title serif">{{title}}</text>
+  <text wx:if="{{desc}}" class="empty-desc">{{desc}}</text>
+  <button wx:if="{{actionText}}" class="btn-primary empty-btn" bindtap="onAction" hover-class="btn-primary-hover">
+    {{actionText}}
+  </button>
+</view>

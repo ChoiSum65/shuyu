@@ -1,0 +1,72 @@
+<view class="subpage-bg flow-select-page">
+  <shuyu-nav mode="sub" title="{{isLoan ? '发起借出' : '发起传递'}}" backLabel="返回" />
+
+  <view class="flow-body">
+    <block wx:if="{{errorText}}">
+      <empty-state title="暂时无法选择读者" desc="{{errorText}}" actionText="返回详情" bind:action="onBackDetail" />
+    </block>
+
+    <block wx:elif="{{book && candidate}}">
+      <view class="copy-tile">
+        <book-cover title="{{book.title}}" author="{{book.author}}" coverKey="{{book.coverKey || ''}}" photoId="{{book.photos[0] || ''}}" widthRpx="{{96}}" />
+        <view class="copy-tile-info">
+          <view class="copy-tile-title-row">
+            <text class="copy-tile-title">{{book.title}}</text>
+            <text class="mode-tag {{isLoan ? 'mode-tag-loan' : ''}}">{{isLoan ? '借阅' : '漂流'}}</text>
+          </view>
+          <text class="copy-tile-meta">{{book.author}} · {{holderCity}}</text>
+          <text class="copy-tile-no">{{book.bookNo}}</text>
+        </view>
+      </view>
+
+      <!-- 5 步进度条：第 1 步选读者 -->
+      <view class="flight-bar">
+        <view class="flight-step flight-here"><view class="flight-dot">1</view><text>选读者</text></view>
+        <view class="flight-step"><view class="flight-dot">2</view><text>待回应</text></view>
+        <view class="flight-step"><view class="flight-dot">3</view><text>待寄出</text></view>
+        <view class="flight-step"><view class="flight-dot">4</view><text>待签收</text></view>
+        <view class="flight-step"><view class="flight-dot">5</view><text>已签收</text></view>
+      </view>
+
+      <view class="panel">
+        <text class="panel-title">选择下一位读者</text>
+        <view class="candidate-card">
+          <view class="avatar-circle cand-avatar">{{candidate.reader.name[0] || '读'}}</view>
+          <text class="cand-name serif">{{candidate.reader.name}}</text>
+          <text class="cand-rank">第 {{candidate.position}} 位　·　共 {{candidate.total}} 人排队</text>
+        </view>
+        <view class="skipper-row">
+          <view wx:if="{{candidate.position > 1}}" class="btn-link" bindtap="onBackToFirst">回到队首</view>
+          <view wx:if="{{candidate.position < candidate.total}}" class="btn-link" bindtap="onSkipCandidate">跳过这位 ›</view>
+        </view>
+      </view>
+
+      <text class="note-text">跳过读者不会改变其原有顺位。受邀读者需在 48 小时内回应，超时将移除本人，不会自动转邀。</text>
+
+      <view wx:if="{{isLoan}}" class="panel addr-pick-panel">
+        <text class="panel-title">我的归还地址</text>
+        <block wx:if="{{selectedAddress}}">
+          <text class="addr-strong">{{selectedAddress.name}}　{{selectedAddress.phone}}</text>
+          <text class="note-text">{{selectedAddress.province}} {{selectedAddress.city}} {{selectedAddress.district}} {{selectedAddress.detail}}</text>
+        </block>
+        <text wx:else class="note-text">还没有归还地址，请先添加。</text>
+        <view class="btn-link" bindtap="onChooseReturnAddress">{{selectedAddress ? '更换地址 ›' : '选择或新增地址 ›'}}</view>
+      </view>
+    </block>
+
+    <empty-state
+      wx:elif="{{!loading}}"
+      title="暂时没有人排队"
+      desc="等待有想读的读者加入队列后再发起传递。"
+      actionText="返回详情"
+      bind:action="onBackDetail"
+    />
+  </view>
+
+  <view class="safe-bottom-spacer"></view>
+  <view wx:if="{{book && candidate}}" class="fixed-footer">
+    <button class="btn-primary" disabled="{{submitting}}" bindtap="onSendInvite" hover-class="btn-primary-hover">
+      {{isLoan ? '发起借出' : '发起传递'}}
+    </button>
+  </view>
+</view>

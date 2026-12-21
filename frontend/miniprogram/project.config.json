@@ -1,0 +1,33 @@
+{
+  "description": "书屿 · 微信小程序原生工程（微信开发者工具直接导入 frontend/miniprogram 目录，读取 dist/ 产物）",
+  "miniprogramRoot": "dist/",
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "shuyu-miniprogram",
+  "libVersion": "3.7.12",
+  "setting": {
+    "urlCheck": true,
+    "es6": false,
+    "enhance": false,
+    "postcss": true,
+    "minified": true,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "ignoreUploadUnusedFiles": true,
+    "condition": false
+  },
+  "packOptions": {
+    "ignore": [
+      { "type": "file", "value": "bundle-report.json" },
+      { "type": "glob", "value": "**/*.map" }
+    ]
+  },
+  "editorSetting": {
+    "tabIndent": "insertSpaces",
+    "tabSize": 2
+  }
+}

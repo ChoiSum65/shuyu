@@ -1,0 +1,87 @@
+$ node infra/release/check.mjs && pnpm contracts:check && pnpm --filter @shuyu/web typecheck && vitest run packages
+Release checks passed, migrations: 13
+$ node packages/contracts/generate.mjs --check
+$ nuxt typecheck
+Tests  6 passed (6)
+• Nuxt 4.7.1 (with Nitro 2.14.0, Vite 8.4.4 and Vue 3.5.47)
+
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.301 s -- in cn.shuyu.catalog.PublishingTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in cn.shuyu.circulation.ArchiveTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in cn.shuyu.circulation.DeliveryTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in cn.shuyu.circulation.EligibilityTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in cn.shuyu.discovery.CatalogFilterTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in cn.shuyu.discovery.ReaderContextTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in cn.shuyu.identity.ProfileControllerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.186 s -- in cn.shuyu.ReleaseConfigTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+ok  1 tests\e2e\m0.spec.ts:21:1 › 公开 SSR 源码和单册边界 (265ms)
+ok  2 tests\e2e\m0.spec.ts:38:3 › 单册权限 GUEST (1.5s)
+ok  3 tests\e2e\m0.spec.ts:38:3 › 单册权限 HOLDER (1.2s)
+ok  4 tests\e2e\m0.spec.ts:38:3 › 单册权限 INVITEE (1.2s)
+ok  5 tests\e2e\m0.spec.ts:38:3 › 单册权限 QUEUED (1.0s)
+ok  6 tests\e2e\m0.spec.ts:55:3 › 航行、切书与单城 desktop (17.4s)
+ok  7 tests\e2e\m0.spec.ts:55:3 › 航行、切书与单城 mobile (16.8s)
+ok  8 tests\e2e\m0.spec.ts:105:1 › 空候选和失效候选回退 (788ms)
+ok  9 tests\e2e\m1.spec.ts:22:1 › M1 两账号的地址权限、字段校验、会话与 CSRF (823ms)
+ok 10 tests\e2e\m1.spec.ts:63:1 › M1 注册、协议、资料、访客预览、地址与换号 (8.6s)
+ok 11 tests\e2e\m1.spec.ts:151:1 › M1 登录迟到结果、身份轮换和跨标签页退出 (3.6s)
+ok 12 tests\e2e\m1.spec.ts:186:1 › M1 手机注册收藏、公开足迹与导航 (5.0s)
+ok 13 tests\e2e\m1.spec.ts:233:1 › M1 访客指南、跳转来源、想读注册与不自动排队 (2.6s)
+ok 14 tests\e2e\m1.spec.ts:261:1 › M1 V22 地址保存并使用、编辑取消、选择不改默认、不提交邀请 (4.4s)
+ok 15 tests\e2e\m1.spec.ts:297:1 › M1 未读显示上限、窄屏红点和访客取消回来源 (1.4s)
+ok 16 tests\e2e\m1.spec.ts:318:1 › M1 编辑已保存地址，地区失败时禁止提交并可重试 (1.7s)
+ok 17 tests\e2e\m1.spec.ts:340:1 › M1 公开读者空白、无效编号及地区完整度 (184ms)
+ok 18 tests\e2e\m2.spec.ts:22:1 › M2 首页四个主题、城市、动态、足迹、暂停及返回 (6.8s)
+ok 19 tests\e2e\m2.spec.ts:75:1 › M2 同版两册、重复提交、跨人编辑、图片归属与书目离线 (1.3s)
+ok 20 tests\e2e\m2.spec.ts:108:1 › M2 放书表单、手填草稿、图片、编辑及回库 (4.6s)
+ok 21 tests\e2e\m2.spec.ts:165:1 › M2 本地书目回填、换号、收藏撤销与移动端布局 (2.7s)
+ok 22 tests\e2e\m2.spec.ts:193:1 › M2 R10-01 至 05 公开状态、组合筛选、排位、不同身份与回退刷新 (4.5s)
+ok 23 tests\e2e\m2.spec.ts:265:1 › M2 书库随机不选本人放书，空集合留在书库，队列和返程按站定位 (2.3s)
+ok 24 tests\e2e\m2.spec.ts:297:3 › M2 跨浏览器发现、筛选与上传 firefox (8.0s)
+ok 25 tests\e2e\m2.spec.ts:297:3 › M2 跨浏览器发现、筛选与上传 webkit (5.1s)
+ok 26 tests\e2e\m3.spec.ts:5:1 › M3 E03 跳过队首、拒绝、撤回、超时和过期提交 (1.5s)
+ok 27 tests\e2e\m3.spec.ts:51:1 › M3 借出归还地址隔离、两格接受、收件快照和撤回 (1.2s)
+ok 28 tests\e2e\m3.spec.ts:89:1 › M3 E01 访客注册、补放借阅书、取消再排、查看与退出 (5.1s)
+ok 29 tests\e2e\m3.spec.ts:131:1 › M3 E03 页面三账号发邀、快照、书架、个人待办与撤回 (9.1s)
+ok 30 tests\e2e\m3.spec.ts:189:1 › M3 V34 宽限只清普通排位，补书保留原邀请时限，负数拦截，被动退出不暂停 (1.6s)
+ok 31 tests\e2e\m3.spec.ts:219:1 › M3 V33/V34 借阅归还地址保存仅回填，受邀人放弃并退出 (2.6s)
+ok 32 tests\e2e\m3.spec.ts:259:1 › M3 并发申请仅占两格，同轮两次发邀只成功一次 (387ms)
+ok 33 tests\e2e\m3.spec.ts:274:1 › M3 V32/V34 他人直达仅见书页，旧表单过期后不能接受 (1.4s)
+ok 34 tests\e2e\m4.spec.ts:24:1 › M4 E04 120 小时后等待一次、反悔及撤回 (866ms)
+ok 35 tests\e2e\m4.spec.ts:52:1 › M4 V36–37 快递校验、改号、旧签收、24 小时与单号历史 (942ms)
+ok 36 tests\e2e\m4.spec.ts:90:1 › M4 E07 补扫按第 360 小时入账、保留队首和负余额恢复 (947ms)
+ok 37 tests\e2e\m4.spec.ts:117:1 › M4 E02 三账号真实接力、读完再传、历史定位与首页同步 (13.7s)
+ok 38 tests\e2e\m4.spec.ts:229:1 › M4 E04 等待消息、反悔、失效链接与交付抢先完成 (3.0s)
+ok 39 tests\e2e\m4.spec.ts:268:1 › M4 V29 同册接回、旧进度不覆盖新站、多人重复接书和空队读完 (1.5s)
+ok 40 tests\e2e\m4.spec.ts:304:1 › M4 E07 两次并发签收只换一次持有人和一次资格，改号不延后自动签收 (760ms)
+ok 41 tests\e2e\m5.spec.ts:34:1 › M5 E05 两程独立交付、改址版本、权限、名额和再借 (856ms)
+ok 42 tests\e2e\m5.spec.ts:92:1 › M5 E07 两程各满 360 小时自动签收，返程未交付不计时 (1.2s)
+ok 43 tests\e2e\m5.spec.ts:120:1 › M5 E05 桌面与手机借阅、普通消息批读、重要提醒独立知悉、旧地址关闭 (12.8s)
+ok 44 tests\e2e\m5.spec.ts:226:1 › M5 E07 返程快递更正不推迟截止，旧版本不能签收 (407ms)
+ok 45 tests\e2e\m6.spec.ts:31:1 › M6 E06 他人下架不暂停原主，负数、恢复与队列相互独立 (662ms)
+ok 46 tests\e2e\m6.spec.ts:60:1 › M6 E03/E06 真实下架触发宽限，保护队首和受邀人，补书不找回清退位置 (960ms)
+ok 47 tests\e2e\m6.spec.ts:97:1 › M6 E08/E10 归还责任与旧消息署名，借阅者不能提前抹除 (494ms)
+ok 48 tests\e2e\m6.spec.ts:122:1 › M6 E08 永久删除回收旧链接、收藏和消息，保留原宽限时间与作废编号 (702ms)
+ok 49 tests\e2e\m6.spec.ts:155:1 › M6 V41 V42 下架原因、取消、档案、恢复和永久删除的桌面与窄屏交互 (6.9s)
+ok 50 tests\e2e\m6.spec.ts:217:1 › M6 E08 足迹匿名、同册重新签收不还原、他人书签与公开页 (10.1s)
+ok 51 tests\e2e\m6.spec.ts:282:1 › M6 V41 重复提交、校验、失效确认和重新申请 (517ms)
+ok 52 tests\e2e\m6.spec.ts:304:1 › M6 E10 四种身份在邀请、接受、交付和签收后的可见范围与切号后退 (2.7s)
+ok 53 tests\e2e\m6.spec.ts:372:1 › M6 G52 在外流转计入本人在架数，下架顺序和恢复不混淆 (509ms)
+chromium dialog ms [13.900000005960464,6.4000000059604645,8.599999994039536,6.199999988079071,5.9000000059604645]
+ok 54 tests\e2e\m7.spec.ts:7:3 › M7 chromium 五档宽度、键盘与反馈 (11.5s)
+firefox dialog ms [22,12,10,10,12]
+ok 55 tests\e2e\m7.spec.ts:7:3 › M7 firefox 五档宽度、键盘与反馈 (13.1s)
+webkit dialog ms [6.000000000000114,5,5,6,4]
+ok 56 tests\e2e\m7.spec.ts:7:3 › M7 webkit 五档宽度、键盘与反馈 (11.8s)
+Frame intervals [33m608[39m [33m17[39m [33m0[39m [ [33m242[39m, [33m4075[39m, [33m10376[39m ]
+ok 57 tests\e2e\m7.spec.ts:52:1 › M7 三本连续航行帧间隔（移动视口） (10.6s)
+ok 58 tests\e2e\m7.spec.ts:73:1 › M7 旧会话失效与诊断隔离 (228ms)
+58 passed (4.0m)
+DROP SCHEMA
+
+home p95 100.4
+library p95 108.2
+detail p95 8.2
+publish p95 12.4

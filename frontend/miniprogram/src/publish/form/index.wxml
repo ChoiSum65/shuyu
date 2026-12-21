@@ -1,0 +1,276 @@
+<view class="subpage-bg publish-page">
+  <shuyu-nav mode="sub" title="放一本书" backLabel="{{backLabel}}" />
+
+  <view class="publish-body">
+    <!-- 顶部实时封面预览卡（V25：实拍 > 匹配书目图 > 排版封套） -->
+    <view class="publish-hero">
+      <book-cover
+        title="{{title || '未命名的书'}}"
+        author="{{author || '书屿'}}"
+        coverKey="{{coverKey}}"
+        localUrl="{{photos.length ? photos[0].tempFilePath : ''}}"
+        widthRpx="{{128}}"
+      />
+      <view class="hero-info">
+        <text class="hero-eyebrow">{{supplementTargetNo ? '正在补放一本书' : '书屿 · 新的出发'}}</text>
+        <text class="hero-title serif">{{title || '让好书，漂向下一站'}}</text>
+        <text class="hero-author">{{author || '填写书目或扫描书后条码'}}</text>
+        <text class="hero-cover-hint">{{coverPreviewHint}}</text>
+      </view>
+    </view>
+
+    <!-- V13 补书提示条 -->
+    <view wx:if="{{supplementTargetNo}}" class="callout">
+      <text class="callout-title">补书后回到《{{supplementTargetTitle || supplementTargetNo}}》</text>
+      <text class="callout-body">
+        上架后仍需要由你手动确认{{supplementIsRespond ? '是否接受邀请，原 48 小时时限不变' : '是否加入排队'}}，不会自动占位。
+      </text>
+    </view>
+
+    <!-- 书目信息 -->
+    <view class="panel">
+      <text class="panel-title">书目信息</text>
+
+      <view class="field-item">
+        <text class="field-label">ISBN · 选填</text>
+        <view class="isbn-row">
+          <input
+            class="field-input isbn-input {{errorField === 'isbn' ? 'input-err' : ''}}"
+            value="{{isbn}}"
+            maxlength="40"
+            confirm-type="search"
+            placeholder="输入 10 位或 13 位 ISBN"
+            data-field="isbn"
+            bindinput="onInputField"
+            bindconfirm="onConfirmIsbn"
+          />
+          <view class="scan-btn" bindtap="onScanIsbn" hover-class="btn-primary-hover">
+            <text>扫码</text>
+          </view>
+        </view>
+        <view class="isbn-actions">
+          <view
+            class="btn-link {{(!isbn || lookingUp) ? 'link-disabled' : ''}}"
+            bindtap="onLookupIsbn"
+          >
+            <text>{{lookingUp ? '查询中…' : '查询并填入'}}</text>
+          </view>
+          <text wx:if="{{isbnStatus}}" class="isbn-status isbn-tone-{{isbnTone}}">{{isbnStatus}}</text>
+        </view>
+      </view>
+
+      <view class="field-item">
+        <text class="field-label">书名</text>
+        <input
+          class="field-input {{errorField === 'title' ? 'input-err' : ''}}"
+          value="{{title}}"
+          maxlength="120"
+          placeholder="必填，直接输入书名"
+          data-field="title"
+          bindinput="onInputField"
+        />
+      </view>
+
+      <view class="field-item">
+        <text class="field-label">作者</text>
+        <input
+          class="field-input {{errorField === 'author' ? 'input-err' : ''}}"
+          value="{{author}}"
+          maxlength="80"
+          placeholder="必填，输入作者姓名"
+          data-field="author"
+          bindinput="onInputField"
+        />
+      </view>
+
+      <view class="btn-link pub-more-btn" bindtap="onToggleMorePub">
+        <text>{{showMorePub ? '▾ 出版信息 · 选填' : '▸ 出版信息 · 选填'}}</text>
+      </view>
+
+      <block wx:if="{{showMorePub}}">
+        <view class="field-item">
+          <text class="field-label">出版社</text>
+          <input
+            class="field-input {{errorField === 'publisher' ? 'input-err' : ''}}"
+            value="{{publisher}}"
+            maxlength="100"
+            placeholder="出版社名称"
+            data-field="publisher"
+            bindinput="onInputField"
+          />
+        </view>
+        <view class="field-item">
+          <text class="field-label">出版年份</text>
+          <input
+            class="field-input {{errorField === 'year' ? 'input-err' : ''}}"
+            type="number"
+            value="{{year}}"
+            maxlength="4"
+            placeholder="例如 2024"
+            data-field="year"
+            bindinput="onInputField"
+          />
+        </view>
+      </block>
+
+      <text class="sub-label">分类</text>
+      <view class="choice-line">
+        <view
+          wx:for="{{categories}}"
+          wx:key="*this"
+          class="choice-chip {{category === item ? 'choice-chosen' : ''}}"
+          data-cat="{{item}}"
+          bindtap="onPickCategory"
+        >
+          {{item}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 出发城市 -->
+    <view class="panel">
+      <text class="panel-title">出发城市</text>
+      <view wx:if="{{regionsError}}" class="region-err-bar">
+        <text class="field-error">{{regionsError}}</text>
+        <view class="btn-link" bindtap="onRetryRegions">重新加载地区</view>
+      </view>
+      <view class="region-row">
+        <picker
+          mode="selector"
+          range="{{provinces}}"
+          value="{{provinceIndex}}"
+          disabled="{{!regionsLoaded}}"
+          bindchange="onProvinceChange"
+          class="region-picker"
+        >
+          <view class="picker-box {{!regionsLoaded ? 'picker-disabled' : ''}} {{errorField === 'province' ? 'input-err' : ''}}">
+            {{province || (regionsLoading ? '加载省份中…' : '选择省份')}}
+          </view>
+        </picker>
+        <picker
+          mode="selector"
+          range="{{cities}}"
+          value="{{cityIndex}}"
+          disabled="{{!cities.length}}"
+          bindchange="onCityChange"
+          class="region-picker"
+        >
+          <view class="picker-box {{!cities.length ? 'picker-disabled' : ''}} {{errorField === 'city' ? 'input-err' : ''}}">
+            {{city || (province ? '选择城市' : '请先选择省份')}}
+          </view>
+        </picker>
+      </view>
+      <text class="note-text">只公开到城市，不会展示收件地址。</text>
+    </view>
+
+    <!-- 流转方式 -->
+    <view class="panel">
+      <text class="panel-title">流转方式</text>
+      <view class="mode-cards">
+        <view class="mode-card {{mode === 'DRIFT' ? 'mode-card-chosen' : ''}}" data-mode="DRIFT" bindtap="onPickMode">
+          <text class="mode-card-title">漂流</text>
+          <text class="mode-card-desc">读完传给下一位读者</text>
+        </view>
+        <view class="mode-card {{mode === 'LOAN' ? 'mode-card-chosen' : ''}}" data-mode="LOAN" bindtap="onPickMode">
+          <text class="mode-card-title">借阅</text>
+          <text class="mode-card-desc">读完后归还给我</text>
+        </view>
+      </view>
+      <text class="note-text">上架后不可更改流转方式。</text>
+    </view>
+
+    <!-- 书况 -->
+    <view class="panel">
+      <text class="panel-title">书况</text>
+      <view class="choice-line">
+        <view
+          wx:for="{{conditionsOptions}}"
+          wx:key="*this"
+          class="choice-chip {{conditions.indexOf(item) >= 0 ? 'choice-chosen' : ''}}"
+          data-cond="{{item}}"
+          bindtap="onToggleCondition"
+        >
+          {{item}}
+        </view>
+      </view>
+      <view wx:if="{{hasOtherCondition}}" class="field-item">
+        <view class="field-label-row">
+          <text class="field-label">其他说明 · 选填</text>
+          <text class="char-count">{{conditionNoteCount}} / 50</text>
+        </view>
+        <input
+          class="field-input {{errorField === 'conditionNote' ? 'input-err' : ''}}"
+          value="{{conditionNote}}"
+          maxlength="50"
+          placeholder="简要说明书况（最多 50 字）"
+          data-field="conditionNote"
+          bindinput="onInputField"
+        />
+      </view>
+      <text class="note-text">可多选，「无问题」与其他选项互斥，不标注也可上架。</text>
+    </view>
+
+    <!-- 实物照片（最多 3 张，首张作封面） -->
+    <view class="panel">
+      <text class="panel-title">实物照片</text>
+      <view class="photo-grid">
+        <view wx:for="{{photos}}" wx:key="localId" class="photo-slot">
+          <image class="photo-img" src="{{item.tempFilePath}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreviewPhoto" />
+          <view wx:if="{{uploadingCount === 0 && !submitting}}" class="photo-remove" data-index="{{index}}" catchtap="onRemovePhoto">✕</view>
+          <view wx:if="{{item.status === 'uploading'}}" class="photo-mask">上传中…</view>
+          <view wx:elif="{{item.status === 'failed'}}" class="photo-mask photo-mask-fail" data-local-id="{{item.localId}}" catchtap="onRetryPhoto">
+            失败·重试
+          </view>
+          <view wx:else class="photo-cover-bar" data-index="{{index}}" catchtap="onMakeCover">
+            {{index === 0 ? '封面' : '设为封面'}}
+          </view>
+        </view>
+        <view
+          wx:if="{{photos.length < maxPhotos}}"
+          class="photo-add {{(uploadingCount > 0 || submitting) ? 'photo-add-disabled' : ''}}"
+          bindtap="onChoosePhotos"
+        >
+          <text class="photo-add-plus">＋</text>
+          <text class="photo-add-count">{{photos.length}} / {{maxPhotos}}</text>
+        </view>
+      </view>
+      <text class="note-text">最多 {{maxPhotos}} 张，首张用作封面。请避免拍到联系方式、二维码或水印。</text>
+    </view>
+
+    <!-- 放书寄语 -->
+    <view class="panel">
+      <view class="panel-title">
+        <text>放书寄语</text>
+        <text class="char-count">{{noteCount}} / 500</text>
+      </view>
+      <textarea
+        class="field-textarea {{errorField === 'note' ? 'input-err' : ''}}"
+        value="{{note}}"
+        maxlength="500"
+        placeholder="选填 · 5–500 字，想对下一位读者说些什么？"
+        data-field="note"
+        bindinput="onInputField"
+      />
+      <text wx:if="{{errorText}}" class="field-error submit-err">{{errorText}}</text>
+    </view>
+
+    <view class="keep-draft-row">
+      <view class="btn-link" bindtap="onKeepAndBack">
+        <text>返回{{sourceName}}，保留本次填写</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="safe-bottom-spacer"></view>
+  <view class="fixed-footer">
+    <button class="btn-secondary" disabled="{{submitting || uploadingCount > 0}}" bindtap="onCancel">取消</button>
+    <button
+      class="btn-primary"
+      disabled="{{submitting || uploadingCount > 0 || !regionsLoaded}}"
+      bindtap="onSubmit"
+      hover-class="btn-primary-hover"
+    >
+      {{timeoutPending ? '核对并重试' : submitting ? '上架中…' : '确认上架'}}
+    </button>
+  </view>
+</view>

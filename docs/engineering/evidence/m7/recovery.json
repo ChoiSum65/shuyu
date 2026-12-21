@@ -1,0 +1,105 @@
+{
+  "started": "2026-12-19T07:21:08.9192529Z",
+  "localOnly": true,
+  "lab": "97ace995c39e",
+  "M7": {
+    "build": "M7-20261219T072054Z",
+    "commit": null,
+    "dirty": true,
+    "sourceSha256": "76A91DAB3546DA138F7E1D4261721EDB33F67B8176E85FA9325ADDF1811E2B4C",
+    "bundleSha256": "10BB41379F00ABF51ED5403F77C820E475E736BE00A457FAA4996FB0C5B4BA93",
+    "apiSha256": "4D0107B74C5277C0BF0DA737A4374E85068CF95802F075DBCB4EAC21DB34EA84",
+    "files": 270,
+    "contract": "0.7.0",
+    "migrations": [
+      "V001__public_copy.sql",
+      "V002__invitation_context.sql",
+      "V003__identity.sql",
+      "V004__regions_and_addresses.sql",
+      "V005__bookmark.sql",
+      "V006__publishing.sql",
+      "V007__edition_cover.sql",
+      "V008__queue_updates.sql",
+      "V009__queue_and_invitation.sql",
+      "V010__drift_delivery.sql",
+      "V011__loan_return.sql",
+      "V012__archive.sql",
+      "V013__archive_history.sql"
+    ],
+    "runtime": {
+      "postgres": "psql (PostgreSQL) 17.11",
+      "pnpm": "11.25.0",
+      "node": "v24.24.0",
+      "nuxt": "4.7.1",
+      "java": "javac 21.0.6"
+    }
+  },
+  "M6": {
+    "build": "M6-20261219T071125Z",
+    "commit": null,
+    "dirty": true,
+    "sourceSha256": "64583E4212DD44CC17BE689B8106EB20B83EE8BEFC76E6B99CD962F11EC29AEC",
+    "bundleSha256": "0045EB231D14303E3B7C662114B8EBF70D2569977DAB1F2857A5F14465DB6ADC",
+    "apiSha256": "A7B73133FDE4A37AF51ADAF71A3F45E5DF37CD04A6EDE5EEF51E72CEA87DCC78",
+    "files": 270,
+    "contract": "0.7.0",
+    "migrations": [
+      "V001__public_copy.sql",
+      "V002__invitation_context.sql",
+      "V003__identity.sql",
+      "V004__regions_and_addresses.sql",
+      "V005__bookmark.sql",
+      "V006__publishing.sql",
+      "V007__edition_cover.sql",
+      "V008__queue_updates.sql",
+      "V009__queue_and_invitation.sql",
+      "V010__drift_delivery.sql",
+      "V011__loan_return.sql",
+      "V012__archive.sql",
+      "V013__archive_history.sql"
+    ],
+    "runtime": {
+      "java": "javac 21.0.6",
+      "nuxt": "4.7.1",
+      "pnpm": "11.25.0",
+      "postgres": "psql (PostgreSQL) 17.11",
+      "node": "v24.24.0"
+    }
+  },
+  "seed": {
+    "r10": "true",
+    "result": "seed passed request=ad579b0b-7f6a-448a-b739-44f029513601",
+    "elapsedMs": 15248
+  },
+  "original": "013|3|4|1|2|3|1",
+  "dumpSha256": "058601625A4303672C10F8BAFF0984B68B56C0B439BB7638BF841A3FE8144D5A",
+  "restored": "013|3|4|1|2|3|1",
+  "sessions": 0,
+  "restoredImages": 2,
+  "restoreMs": 1392,
+  "rollback": {
+    "r10": "false",
+    "result": "rollback passed request=8bc509b6-11f2-47e9-96ca-def6c067b8df",
+    "elapsedMs": 12057
+  },
+  "deadlinesBeforeTraffic": "1|1|1|1",
+  "metrics": {
+    "shuyu.scan.success.epoch": 1797664910.0,
+    "shuyu.scan.failures.consecutive": 0.0,
+    "shuyu.scan.pending": 0.0,
+    "shuyu.scan.overdue.seconds": 0.0,
+    "shuyu.backup.age.seconds": 25.0,
+    "shuyu.media.failures": 1.0,
+    "hikaricp.connections.active": 0.0,
+    "http.server.requests": 36.0
+  },
+  "verify": {
+    "r10": "true",
+    "result": "verify passed request=f3ef2f15-161e-4611-80cb-c7cb480c3b1f",
+    "elapsedMs": 11848
+  },
+  "uploadMs": 574,
+  "disabledLookupMs": 28,
+  "logCheck": "passed",
+  "finished": "2026-12-19T07:21:53.6115430Z"
+}

@@ -1,0 +1,4 @@
+<view class="status-badge tone-{{tone}} {{large ? 'badge-lg' : ''}}">
+  <view class="status-dot"></view>
+  <text>{{text}}</text>
+</view>

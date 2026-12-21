@@ -1,0 +1,192 @@
+<view class="subpage-bg auth-page">
+  <shuyu-nav
+    mode="sub"
+    title="{{switching ? '切换账号' : mode === 'register' ? '加入书屿' : '欢迎回来'}}"
+    backLabel="{{backLabel}}"
+    interceptBack="{{true}}"
+    bind:back="onCancelAuth"
+  />
+
+  <view class="auth-body">
+    <view class="letter-card">
+      <text class="letter-eyebrow">书屿 · 图书漂流</text>
+      <text class="letter-h1 serif">
+        {{mode === 'register' ? '加入书屿' : switching ? '切换账号' : bindingFlow ? '连接已有书架' : '欢迎回来'}}
+      </text>
+      <text class="letter-sub">{{subtitle}}</text>
+    </view>
+
+    <!-- 从书籍详情想读/收藏进入时，保留目标实体册预览（V14/V15） -->
+    <view wx:if="{{resumeBook}}" class="resume-book-card">
+      <book-cover
+        title="{{resumeBook.title}}"
+        author="{{resumeBook.author}}"
+        coverKey="{{resumeBook.coverKey}}"
+        photoId="{{resumeBook.photoId}}"
+        widthRpx="{{86}}"
+      />
+      <view class="resume-book-info">
+        <text class="resume-book-title serif">{{resumeBook.title}}</text>
+        <text class="resume-book-hint">{{resumeBook.hint}}</text>
+      </view>
+    </view>
+
+    <!-- 微信登录入口（非注册、非切号、非绑定验证中时优先展示） -->
+    <view wx:if="{{mode === 'login' && !switching && !bindingFlow}}" class="wx-block">
+      <button
+        class="btn-primary wx-btn"
+        disabled="{{submitting}}"
+        bindtap="onWechatLogin"
+        hover-class="btn-primary-hover"
+      >
+        <text>微信快捷登录</text>
+      </button>
+      <view class="divider-line">
+        <view class="div-bar"></view>
+        <text class="div-text">或使用书屿邮箱账号</text>
+        <view class="div-bar"></view>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="field-item">
+        <text class="field-label">邮箱</text>
+        <input
+          class="field-input {{fieldError === 'email' ? 'field-input-err' : ''}}"
+          type="text"
+          value="{{email}}"
+          maxlength="254"
+          placeholder="请输入邮箱地址"
+          bindinput="onInputEmail"
+        />
+        <text wx:if="{{fieldError === 'email' && errorText}}" class="field-error">{{errorText}}</text>
+      </view>
+
+      <view class="field-item">
+        <view class="field-label-row">
+          <text class="field-label">密码</text>
+          <text wx:if="{{mode === 'login'}}" class="forgot-link" bindtap="onOpenForgot">忘记密码？</text>
+        </view>
+        <view class="pass-wrap {{fieldError === 'password' ? 'field-input-err' : ''}}">
+          <input
+            class="pass-input"
+            password="{{!showPassword}}"
+            value="{{password}}"
+            placeholder="{{strictPassword && mode === 'register' ? '8–20 位，至少含字母与数字' : mode === 'register' ? '请设置密码' : '请输入密码'}}"
+            bindinput="onInputPassword"
+          />
+          <view class="eye-btn" bindtap="onTogglePasswordVisible">
+            <text>{{showPassword ? '隐藏' : '显示'}}</text>
+          </view>
+        </view>
+        <text wx:if="{{fieldError === 'password' && errorText}}" class="field-error">{{errorText}}</text>
+      </view>
+
+      <view wx:if="{{mode === 'register'}}" class="field-item">
+        <text class="field-label">确认密码</text>
+        <view class="pass-wrap {{fieldError === 'confirm' ? 'field-input-err' : ''}}">
+          <input
+            class="pass-input"
+            password="{{!showConfirm}}"
+            value="{{confirm}}"
+            placeholder="请再次输入密码"
+            bindinput="onInputConfirm"
+          />
+          <view class="eye-btn" bindtap="onToggleConfirmVisible">
+            <text>{{showConfirm ? '隐藏' : '显示'}}</text>
+          </view>
+        </view>
+        <text wx:if="{{fieldError === 'confirm' && errorText}}" class="field-error">{{errorText}}</text>
+      </view>
+
+      <view wx:if="{{mode === 'register'}}" class="agree-block">
+        <view class="agree-row" bindtap="onToggleAgree">
+          <view class="agree-box {{agreed ? 'agree-checked' : ''}}">
+            <text wx:if="{{agreed}}">✓</text>
+          </view>
+          <text class="agree-text">我已阅读并同意</text>
+          <text class="agree-link" data-kind="terms" catchtap="onOpenLegal">《用户协议》</text>
+          <text class="agree-text">与</text>
+          <text class="agree-link" data-kind="privacy" catchtap="onOpenLegal">《隐私政策》</text>
+        </view>
+        <text wx:if="{{fieldError === 'agreement' && errorText}}" class="field-error">{{errorText}}</text>
+      </view>
+
+      <text wx:if="{{errorText && !fieldError}}" class="field-error">{{errorText}}</text>
+    </view>
+
+    <button
+      class="btn-primary submit-btn"
+      disabled="{{submitting}}"
+      bindtap="onSubmitEmail"
+      hover-class="btn-primary-hover"
+    >
+      <text>{{submitting ? '请稍候…' : mode === 'register' ? '注册并登录' : switching ? '确认切换' : bindingFlow ? '验证账号并继续' : '登录'}}</text>
+    </button>
+
+    <view class="auth-links">
+      <view wx:if="{{!switching}}" class="btn-link" bindtap="onSwitchMode">
+        {{mode === 'register' ? '已有账号？去登录' : '注册账号'}}
+      </view>
+      <view class="btn-link" bindtap="onCancelAuth">
+        {{backLabel}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 忘记密码说明抽屉（V14） -->
+  <view wx:if="{{showForgotModal}}" class="sheet-mask" bindtap="onCloseForgot">
+    <view class="sheet-panel" catchtap="">
+      <view class="sheet-head">
+        <text class="sheet-title">暂不支持自助找回</text>
+        <view class="sheet-close" bindtap="onCloseForgot">✕</view>
+      </view>
+      <view class="sheet-body">
+        <text class="note-text">请先核对邮箱拼写、密码大小写或设备已保存的密码，也可返回以访客身份继续浏览公开书库与漂流地图。</text>
+      </view>
+      <view class="sheet-foot">
+        <button class="btn-primary" bindtap="onCloseForgot">知道了</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 微信未绑定引导抽屉：首选登录已有书屿账号，避免书架分裂 -->
+  <view wx:if="{{showUnboundGuide}}" class="sheet-mask" bindtap="onCancelUnboundGuide">
+    <view class="sheet-panel" catchtap="">
+      <view class="sheet-head">
+        <text class="sheet-title">连接已有书架</text>
+        <view class="sheet-close" bindtap="onCancelUnboundGuide">✕</view>
+      </view>
+      <view class="sheet-body">
+        <text class="note-text">当前微信尚未绑定书屿账号。若你已在网页端使用过书屿，请优先登录已有邮箱账号再关联，避免产生两套书架与名额。</text>
+      </view>
+      <view class="sheet-foot">
+        <button class="btn-secondary" bindtap="onChooseBindRegister">注册新账号</button>
+        <button class="btn-primary" bindtap="onChooseBindExisting">登录已有账号</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 明确二次确认微信绑定抽屉（展示本人真实头像与公开标识） -->
+  <view wx:if="{{showBindConfirm}}" class="sheet-mask">
+    <view class="sheet-panel" catchtap="">
+      <view class="sheet-head">
+        <text class="sheet-title">确认关联微信身份？</text>
+      </view>
+      <view class="sheet-body">
+        <view class="bind-identity-box">
+          <reader-avatar avatar="{{verifiedAvatar}}" size="{{92}}" />
+          <view class="bind-identity-copy">
+            <text class="bind-identity-name serif">{{verifiedName}}</text>
+            <text class="bind-identity-id">公开编号：{{verifiedPublicId}}</text>
+          </view>
+        </view>
+        <text class="note-text">绑定后，微信小程序与网页端将共用同一书架、排队名额、交接记录与珍藏资格，且不会自动覆盖其他账号绑定。</text>
+      </view>
+      <view class="sheet-foot">
+        <button class="btn-secondary" disabled="{{submitting}}" bindtap="onSkipWechatBind">暂不绑定</button>
+        <button class="btn-primary" disabled="{{submitting}}" bindtap="onConfirmWechatBind">确认绑定</button>
+      </view>
+    </view>
+  </view>
+</view>

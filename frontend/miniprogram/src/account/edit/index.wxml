@@ -1,0 +1,71 @@
+<view class="subpage-bg edit-profile-page">
+  <shuyu-nav mode="sub" title="编辑资料" backLabel="返回" />
+
+  <view class="edit-body">
+    <view class="panel">
+      <view class="panel-head-row">
+        <text class="panel-title">选择头像</text>
+        <text class="avatar-selected-name">{{avatarName}}</text>
+      </view>
+      <view class="faces-grid">
+        <view
+          wx:for="{{avatars}}"
+          wx:key="index"
+          class="face-cell {{avatar === item.index ? 'face-chosen' : ''}}"
+          data-index="{{item.index}}"
+          bindtap="onPickAvatar"
+        >
+          <reader-avatar avatar="{{item.index}}" size="{{96}}" />
+          <view wx:if="{{avatar === item.index}}" class="face-check">✓</view>
+        </view>
+      </view>
+      <text wx:if="{{fieldError === 'avatar' && errorText}}" class="field-error">{{errorText}}</text>
+    </view>
+
+    <view class="panel">
+      <text class="panel-title">基本资料</text>
+
+      <view class="field-item">
+        <view class="field-label-row">
+          <text class="field-label">昵称</text>
+          <text class="char-count {{nameCount < 2 || nameCount > 12 ? 'char-warn' : ''}}">{{nameCount}} / 12</text>
+        </view>
+        <input
+          class="field-input {{fieldError === 'name' ? 'field-input-err' : ''}}"
+          value="{{name}}"
+          maxlength="20"
+          placeholder="2–12 个字，不含表情与联系方式"
+          bindinput="onInputName"
+        />
+        <text wx:if="{{fieldError === 'name' && errorText}}" class="field-error">{{errorText}}</text>
+      </view>
+
+      <view class="field-item">
+        <view class="field-label-row">
+          <text class="field-label">个人简介 · 选填</text>
+          <text class="char-count {{bioCount > 60 ? 'char-warn' : ''}}">{{bioCount}} / 60</text>
+        </view>
+        <textarea
+          class="field-textarea {{fieldError === 'bio' ? 'field-input-err' : ''}}"
+          value="{{bio}}"
+          maxlength="80"
+          placeholder="喜欢哪类书，或最近在读什么？"
+          bindinput="onInputBio"
+        />
+        <text wx:if="{{fieldError === 'bio' && errorText}}" class="field-error">{{errorText}}</text>
+      </view>
+
+      <text wx:if="{{errorText && !fieldError}}" class="field-error">{{errorText}}</text>
+    </view>
+
+    <text class="note-text">头像、昵称和简介对所有人可见。改名后，过往的阅读日志也会显示新昵称，已匿名记录保持「某位读者」。</text>
+  </view>
+
+  <view class="safe-bottom-spacer"></view>
+  <view class="fixed-footer">
+    <button class="btn-secondary" disabled="{{submitting}}" bindtap="onCancel">取消</button>
+    <button class="btn-primary" disabled="{{submitting || loading}}" bindtap="onSave" hover-class="btn-primary-hover">
+      {{submitting ? '保存中…' : '保存修改'}}
+    </button>
+  </view>
+</view>

@@ -1,0 +1,22 @@
+<view class="cover-shell" style="width: {{widthRpx}}rpx; height: {{heightRpx}}rpx;">
+  <image
+    wx:if="{{imageSrc && !imageFailed}}"
+    class="cover-img"
+    src="{{imageSrc}}"
+    mode="aspectFill"
+    lazy-load="{{true}}"
+    binderror="onImageError"
+  />
+  <view
+    wx:elif="{{presetPos}}"
+    class="cover-preset"
+    style="background-position: {{presetPos}};"
+  ></view>
+  <view wx:else class="cover-jacket jacket-{{jacket}}">
+    <view wx:if="{{jacket === 'mist' || jacket === 'indigo'}}" class="jacket-dot"></view>
+    <text class="jacket-title serif">{{title || '书屿'}}</text>
+    <view wx:if="{{jacket === 'pine' || jacket === 'clay'}}" class="jacket-rule"></view>
+    <text class="jacket-author">{{author || '图书漂流'}}</text>
+  </view>
+  <view class="cover-spine"></view>
+</view>

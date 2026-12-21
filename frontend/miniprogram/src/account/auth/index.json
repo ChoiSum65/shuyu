@@ -1,0 +1,8 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "shuyu-nav": "/components/shuyu-nav/index",
+    "book-cover": "/components/book-cover/index",
+    "reader-avatar": "/components/reader-avatar/index"
+  }
+}

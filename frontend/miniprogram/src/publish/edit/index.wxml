@@ -1,0 +1,111 @@
+<view class="subpage-bg publish-page">
+  <shuyu-nav mode="sub" title="编辑图书" backLabel="书籍详情" />
+
+  <block wx:if="{{forbidden}}">
+    <empty-state
+      title="无权编辑这一册书"
+      desc="只有未匿名抹除的原放书人可以编辑放书寄语与实物照片。"
+      actionText="返回书页"
+      bind:action="onBack"
+    />
+  </block>
+
+  <block wx:elif="{{loadError}}">
+    <empty-state title="加载失败" desc="{{loadError}}" actionText="重新加载" bind:action="onRetryLoad" />
+  </block>
+
+  <block wx:elif="{{book}}">
+    <view class="publish-body">
+      <view class="copy-tile">
+        <book-cover
+          title="{{book.title}}"
+          author="{{book.author}}"
+          coverKey="{{book.coverKey || ''}}"
+          localUrl="{{photos.length ? photos[0].previewUrl : ''}}"
+          widthRpx="{{108}}"
+        />
+        <view class="copy-tile-info">
+          <view class="copy-tile-title-row">
+            <text class="copy-tile-title serif">{{book.title}}</text>
+            <text class="mode-tag {{book.mode === 'LOAN' ? 'mode-tag-loan' : ''}}">{{book.mode === 'LOAN' ? '借阅' : '漂流'}}</text>
+          </view>
+          <text class="copy-tile-meta">{{book.author}} · {{book.category}}</text>
+          <text class="copy-tile-no">{{book.bookNo}}</text>
+          <text class="edit-cover-hint">{{coverPreviewHint}}</text>
+        </view>
+      </view>
+
+      <!-- V26 已锁定信息只读呈现 -->
+      <view class="panel locked-panel">
+        <text class="panel-title">已锁定书目信息</text>
+        <view class="locked-row">
+          <text class="locked-key">出发城市</text>
+          <text class="locked-val">{{originCity}}</text>
+        </view>
+        <view class="locked-row">
+          <text class="locked-key">上架书况</text>
+          <text class="locked-val">{{conditionText}}</text>
+        </view>
+        <view wx:if="{{book.isbn}}" class="locked-row">
+          <text class="locked-key">ISBN</text>
+          <text class="locked-val">{{book.isbn}}</text>
+        </view>
+        <text class="note-text">单册编号、书目、流转方式与上架书况均已锁定，修改寄语与照片不影响排位或流转记录。</text>
+      </view>
+
+      <view class="panel">
+        <text class="panel-title">实物照片</text>
+        <view class="photo-grid">
+          <view wx:for="{{photos}}" wx:key="localId" class="photo-slot">
+            <image class="photo-img" src="{{item.previewUrl}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreviewPhoto" />
+            <view wx:if="{{uploadingCount === 0 && !submitting}}" class="photo-remove" data-index="{{index}}" catchtap="onRemovePhoto">✕</view>
+            <view wx:if="{{item.status === 'uploading'}}" class="photo-mask">上传中…</view>
+            <view wx:elif="{{item.status === 'failed'}}" class="photo-mask photo-mask-fail" data-local-id="{{item.localId}}" catchtap="onRetryPhoto">
+              失败·重试
+            </view>
+            <view wx:else class="photo-cover-bar" data-index="{{index}}" catchtap="onMakeCover">
+              {{index === 0 ? '封面' : '设为封面'}}
+            </view>
+          </view>
+          <view
+            wx:if="{{photos.length < maxPhotos}}"
+            class="photo-add {{(uploadingCount > 0 || submitting) ? 'photo-add-disabled' : ''}}"
+            bindtap="onChoosePhotos"
+          >
+            <text class="photo-add-plus">＋</text>
+            <text class="photo-add-count">{{photos.length}} / {{maxPhotos}}</text>
+          </view>
+        </view>
+        <text class="note-text">最多 {{maxPhotos}} 张，首张用作封面。移除全部实拍后将自动回退书目图或排版封面。</text>
+      </view>
+
+      <view class="panel">
+        <view class="panel-title">
+          <text>放书寄语</text>
+          <text class="char-count">{{noteCount}} / 500</text>
+        </view>
+        <textarea
+          class="field-textarea {{errorText ? 'input-err' : ''}}"
+          value="{{note}}"
+          maxlength="500"
+          placeholder="选填 · 5–500 字，清空后将按未留寄语展示"
+          bindinput="onInputNote"
+        />
+        <text wx:if="{{errorText}}" class="field-error submit-err">{{errorText}}</text>
+      </view>
+    </view>
+
+    <view class="safe-bottom-spacer"></view>
+    <view class="fixed-footer">
+      <button class="btn-secondary" disabled="{{submitting || uploadingCount > 0}}" bindtap="onCancel">取消</button>
+      <button
+        class="btn-primary"
+        disabled="{{submitting || uploadingCount > 0}}"
+        bindtap="onSave"
+        hover-class="btn-primary-hover"
+      >
+        {{submitting ? '保存中…' : '保存修改'}}
+      </button>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,99 @@
+{
+  "executedAt": "2026-12-21T08:17:00.376Z",
+  "schema": "test_mp2_e2e_0b98021c2bc7",
+  "checks": {
+    "homeThemesAndCity": {
+      "ok": true,
+      "themeSizes": {
+        "live": 3,
+        "fresh": 7,
+        "next": 4,
+        "trail": 7
+      },
+      "myCity": "杭州",
+      "hangzhouHere": 2
+    },
+    "libraryR10AndSearch": {
+      "ok": true,
+      "activeTotal": 7,
+      "noQueueTotal": 5,
+      "isbnMatched": 0,
+      "strictRandomBookNo": "B00003824"
+    },
+    "detailNeighborsQueueAndBookmarkSync": {
+      "ok": true,
+      "copyDrift": "B00010000",
+      "copyLoan": "B00010001",
+      "neighborCount": 2,
+      "queueCount": 1,
+      "missingBookStatus": 404
+    },
+    "crossClientUnbookmarkSync": {
+      "ok": true
+    }
+  },
+  "responsiveChecks": {
+    "home-city_390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "library-grid_390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "library-grid_360": {
+      "overflowX": false,
+      "scrollWidth": 360,
+      "clientWidth": 360
+    },
+    "library-grid_430": {
+      "overflowX": false,
+      "scrollWidth": 430,
+      "clientWidth": 430
+    },
+    "library-list_390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "library-filter_390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "library-filter_360": {
+      "overflowX": false,
+      "scrollWidth": 360,
+      "clientWidth": 360
+    },
+    "book-detail_390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "book-detail_360": {
+      "overflowX": false,
+      "scrollWidth": 360,
+      "clientWidth": 360
+    },
+    "book-detail_430": {
+      "overflowX": false,
+      "scrollWidth": 430,
+      "clientWidth": 430
+    }
+  },
+  "screenshots": [
+    "mp-home-city-390.png",
+    "mp-library-grid-390.png",
+    "mp-library-grid-360.png",
+    "mp-library-grid-430.png",
+    "mp-library-list-390.png",
+    "mp-library-filter-390.png",
+    "mp-library-filter-360.png",
+    "mp-book-detail-390.png",
+    "mp-book-detail-360.png",
+    "mp-book-detail-430.png"
+  ]
+}

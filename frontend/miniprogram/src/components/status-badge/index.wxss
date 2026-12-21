@@ -1,0 +1,40 @@
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  color: #157052;
+}
+
+.badge-lg {
+  font-size: 30rpx;
+  font-weight: 600;
+  gap: 14rpx;
+}
+
+.status-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.badge-lg .status-dot {
+  width: 14rpx;
+  height: 14rpx;
+  box-shadow: 0 0 0 8rpx rgba(74, 130, 103, 0.1);
+}
+
+.tone-ended {
+  color: #7e7e71;
+}
+
+.tone-sending {
+  color: #35678f;
+}
+
+.tone-busy {
+  color: #a9671a;
+}

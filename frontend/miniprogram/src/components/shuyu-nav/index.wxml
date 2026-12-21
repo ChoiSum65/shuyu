@@ -1,0 +1,37 @@
+<view class="nav-wrap {{transparent ? 'nav-transparent' : ''}}" style="padding-top: {{statusBarHeight}}px;">
+  <view class="nav-bar" style="height: {{navBarHeight}}px; padding-right: {{capsuleRightInset}}px;">
+    <block wx:if="{{mode === 'home'}}">
+      <view class="brand-group">
+        <view class="brand-mark">
+          <view class="brand-leaf brand-leaf-l"></view>
+          <view class="brand-leaf brand-leaf-r"></view>
+        </view>
+        <text class="brand-name serif">书屿</text>
+      </view>
+      <view wx:if="{{showSearch}}" class="nav-icon-btn" bindtap="onSearch" hover-class="btn-primary-hover">
+        <text class="search-glyph">⌕</text>
+      </view>
+      <view wx:if="{{showPublish}}" class="nav-publish" bindtap="onPublish" hover-class="btn-primary-hover">
+        <text class="plus-glyph">＋</text>
+        <text>放书</text>
+      </view>
+    </block>
+
+    <block wx:elif="{{mode === 'tab'}}">
+      <text class="tab-title serif">{{title}}</text>
+      <view wx:if="{{showPublish}}" class="nav-publish" bindtap="onPublish" hover-class="btn-primary-hover">
+        <text class="plus-glyph">＋</text>
+        <text>放书</text>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="back-btn" bindtap="onBack" hover-class="btn-primary-hover">
+        <text class="back-arrow">‹</text>
+        <text class="back-text">{{backLabel}}</text>
+      </view>
+      <text class="center-title serif">{{title}}</text>
+    </block>
+  </view>
+</view>
+<view wx:if="{{!transparent}}" style="height: {{totalHeight}}px;"></view>

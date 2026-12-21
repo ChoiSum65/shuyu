@@ -1,0 +1,30 @@
+.guide-body {
+  padding: 24rpx 30rpx;
+}
+
+.guide-hero {
+  background: linear-gradient(120deg, #f9f6eb 12%, #f1f5ec 60%, #deeee6 100%);
+  border-radius: 36rpx;
+  padding: 42rpx 36rpx;
+  margin-bottom: 26rpx;
+}
+
+.guide-eyebrow {
+  display: block;
+  font-size: 22rpx;
+  color: #286c54;
+}
+
+.guide-h1 {
+  display: block;
+  font-size: 44rpx;
+  color: #173f32;
+  margin: 12rpx 0;
+}
+
+.guide-sub {
+  display: block;
+  font-size: 26rpx;
+  color: #436254;
+  line-height: 1.75;
+}

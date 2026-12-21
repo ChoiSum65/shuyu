@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>书屿 · Q01–Q15 交互验收</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1a3931;background:#f8f8f3;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif}
+:root{--pine:#0d6050;--hair:#dce5db;--serif:"Songti SC",SimSun,serif}
+main,header,nav div,footer{width:min(1080px,92%);margin:auto}
+header{padding:56px 0 32px}h1,h2{font-family:var(--serif);letter-spacing:.03em;line-height:1.32;margin:14px 0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,4vw,37px)}h3{font-size:17px;margin:0 0 6px}p{margin:0;color:#485f54}
+a{color:var(--pine);text-underline-offset:5px}nav{background:#fffffcf5;border-block:1px solid var(--hair);position:sticky;top:0;z-index:2}
+nav div{display:flex;gap:clamp(18px,4vw,44px);overflow:auto;white-space:nowrap}nav a{font-weight:600;text-decoration:none;padding:13px 0;border-bottom:3px solid transparent}
+nav a:hover,nav a:focus{border-color:var(--pine)}header small,section small{font-weight:700;color:var(--pine);letter-spacing:.12em}
+section{scroll-margin-top:60px;padding:48px 0 36px;border-bottom:1px solid var(--hair)}section>p{margin-bottom:25px}
+ul{padding:0;margin:0 0 24px;list-style:none}li{display:grid;grid-template-columns:60px 1fr 160px;align-items:baseline;gap:14px;padding:17px 0;border-top:1px solid var(--hair)}
+li:target{background:#f9edce}li p{font-size:15px}li b{font:700 16px/1.3 monospace;color:var(--pine)}
+li span{color:#5d7068;text-align:right;font-size:13px}li{scroll-margin-top:68px}
+aside{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+aside.wide{grid-template-columns:repeat(2,1fr)}aside.single{grid-template-columns:1fr}figure{margin:0;min-width:0}
+figure img{display:block;width:100%;border:1px solid var(--hair);border-radius:12px;background:white}
+figure a{display:block;cursor:zoom-in}figure a:hover img{border-color:var(--pine)}
+figcaption{margin:10px 0 16px;text-align:center;font-size:14px;color:#476257}
+footer{padding:38px 0 72px;font-size:14px}footer p{margin:10px 0}
+@media(max-width:680px){li{grid-template-columns:44px 1fr;gap:5px}li span{grid-column:2;text-align:left}nav a{font-size:14px}aside,aside.wide{grid-template-columns:1fr}figure{max-width:420px;margin:auto}header{padding:34px 0 22px}section{padding:32px 0}}
+@media print{nav{display:none}body{background:white}section{break-before:page}li,figure{break-inside:avoid}figure img{max-height:400px;object-fit:contain}}
+</style>
+<header>
+<small>书屿　/　WEB　·　2026.12.19</small>
+<h1>从发现一本书，到交给下一位</h1>
+<p>Q01–Q15 修复验收　·　15 项已处理，65 条浏览器回归用例通过</p>
+<p>图片来自本地浏览器，测试账号和交接记录均使用模拟数据。点图查看原尺寸。</p>
+</header>
+<nav aria-label="验收章节"><div><a href="#map">航行与手势</a><a href="#search">检索与返回</a><a href="#flow">放书与受邀</a><a href="#stale">删除后的旧入口</a><a href="#books">书目与装帧</a><a href="#scope">验收范围</a></div></nav>
+<main>
+<section id="map">
+<small>01　/　05</small><h2>航行与手势</h2><p>展开旅程、放大地图、松手继续航行。</p>
+<ul><li id="Q01"><b>Q01</b><div><h3>旅程面板让出控件位置</h3><p>进入「这本书的旅程」后，地图按故事卡实际高度重新分配空间。在 360、390、768 像素宽度下逐个点按放大、缩小和全景，均能操作。 <a href="evidence/review/journey-360.png">360 px</a>　<a href="evidence/review/journey-768.png">768 px</a></p></div><span>V03 · V04</span></li>
+<li id="Q02"><b>Q02</b><div><h3>拖图时停船，松手后延续原状态</h3><p>播放中拖动和双指缩放，船的航程保持不变，松开后继续。手动暂停后重复拖动，仍停在原处。</p></div><span>V03 播放与暂停</span></li>
+<li id="Q12"><b>Q12</b><div><h3>上下收展，左右换书</h3><p>手柄下滑收起、上滑展开，也可点按。收起后保留当前书名或城市名。地图背景按比例裁切，城市书单保持纵向滚动。</p></div><span>V03 地图及触屏输入</span></li>
+<li id="Q13"><b>Q13</b><div><h3>路线和地名优先</h3><p>按整段船程为路线、站点、船和当前城市名留位。苏杭短程让船沿站点侧面行进。其余书封按可用空间错开，拥挤时减少标记。</p></div><span>V03 · V04</span></li></ul>
+<aside class="">
+<figure><a href="evidence/review/stops390.png"><img loading="lazy" src="evidence/review/stops390.png" alt="调整前 · 工具被遮挡"></a><figcaption>调整前 · 工具被遮挡</figcaption></figure>
+<figure><a href="evidence/review/journey-390.png"><img loading="lazy" src="evidence/review/journey-390.png" alt="调整后 · 展开旅程"></a><figcaption>调整后 · 展开旅程</figcaption></figure>
+<figure><a href="evidence/review/fold.png"><img loading="lazy" src="evidence/review/fold.png" alt="调整后 · 手柄下滑"></a><figcaption>调整后 · 手柄下滑</figcaption></figure>
+<figure><a href="evidence/review/overlap.png"><img loading="lazy" src="evidence/review/overlap.png" alt="调整前 · 邻城书封"></a><figcaption>调整前 · 邻城书封</figcaption></figure>
+<figure><a href="evidence/review/neighbors.png"><img loading="lazy" src="evidence/review/neighbors.png" alt="调整后 · 错开封面"></a><figcaption>调整后 · 错开封面</figcaption></figure>
+<figure><a href="evidence/review/return.png"><img loading="lazy" src="evidence/review/return.png" alt="调整后 · 苏杭返程"></a><figcaption>调整后 · 苏杭返程</figcaption></figure>
+</aside></section>
+<section id="search">
+<small>02　/　05</small><h2>检索与返回</h2><p>同样搜索「悉达多」，首条结果从约 384 px 上移至 208 px。</p>
+<ul><li id="Q04"><b>Q04</b><div><h3>输入关键词后直接看结果</h3><p>有关键词时隐藏引导横幅，零结果也保持紧凑。清空关键词后恢复横幅，当前分类继续生效。两张对照图均为 390 × 844。</p></div><span>V07 · V08 · 原型图 V08-5</span></li>
+<li id="Q08"><b>Q08</b><div><h3>书架空结果只需清一次</h3><p>在「我的书」叠加书名与「已下架」，点击「查看全部」同时清除两项，仍在原栏目并保留列表视图。</p></div><span>V08 空态 · V27</span></li>
+<li id="Q09"><b>Q09</b><div><h3>返回文字和去向一致</h3><p>从消息中心进入放书页，按钮显示「返回消息中心」，点击回到原路径。地址、读者主页、书架和交接页也使用完整路由识别来源。</p></div><span>V01 · V24</span></li>
+<li id="Q10"><b>Q10</b><div><h3>Esc 一次退出一层</h3><p>进入单册旅程后聚焦空搜索框。第一次按 Esc 回到故事卡，第二次按 Esc 才退出旅程。</p></div><span>V01 临时界面 · V08-07</span></li>
+<li id="Q11"><b>Q11</b><div><h3>窗口变化时收起排序菜单</h3><p>在书库打开排序，从 1440 缩到 900 像素，旧菜单关闭，不改变当前排序。</p></div><span>V01 临时界面</span></li></ul>
+<aside class="">
+<figure><a href="evidence/review/searchSame.png"><img loading="lazy" src="evidence/review/searchSame.png" alt="调整前 · 保留横幅"></a><figcaption>调整前 · 保留横幅</figcaption></figure>
+<figure><a href="evidence/review/searchFinal.png"><img loading="lazy" src="evidence/review/searchFinal.png" alt="调整后 · 直接展示"></a><figcaption>调整后 · 直接展示</figcaption></figure>
+<figure><a href="evidence/review/search.png"><img loading="lazy" src="evidence/review/search.png" alt="调整后 · 叠加文学分类"></a><figcaption>调整后 · 叠加文学分类</figcaption></figure>
+</aside></section>
+<section id="flow">
+<small>03　/　05</small><h2>放书与受邀</h2><p>按本轮确认的两个决定处理。</p>
+<ul><li id="Q05"><b>Q05</b><div><h3>表单可以续填，想读目标由本次入口决定</h3><p>从 A 的想读入口去补书，填写 B，再经书库和普通「放一本书」入口回来。B 的内容仍在，上架后留在 B 详情。只有本次从 A 补书且 A 仍流转时才回 A 复核，仍需手动确认排队。</p></div><span>V13 · V24-02</span></li>
+<li id="Q06"><b>Q06</b><div><h3>查看邀请直达本次交接</h3><p>首页主按钮打开当前交接页，副按钮进入「我的书架」。书名与封面仍进详情。验收时打开邀请后再次查询，账号仍处于待回应状态。</p></div><span>V04 行动区 · V32</span></li></ul>
+<aside class="single">
+<figure><a href="evidence/review/invite.png"><img loading="lazy" src="evidence/review/invite.png" alt="受邀账号 · 查看邀请与我的书架"></a><figcaption>受邀账号 · 查看邀请与我的书架</figcaption></figure>
+</aside></section>
+<section id="stale">
+<small>04　/　05</small><h2>删除后的旧入口</h2><p>区分目标被移除与暂时断网。</p>
+<ul><li id="Q03"><b>Q03</b><div><h3>失效消息同步清掉未读</h3><p>先模拟网络中断，保留消息和重试机会。另一个会话永久删除图书后，点击旧消息提示「图书已移除」，行、页内未读数与页头角标同步消失。</p></div><span>V23-08 · V42</span></li>
+<li id="Q07"><b>Q07</b><div><h3>书页失效后解释去向</h3><p>在保留的书库页打开已删除的书，回到原书库并保留查询条件。直接打开失效书号时服务端仍返回 404，浏览器回到首页并显示原因。</p></div><span>V01 · V09 · 技术方案 §404</span></li></ul>
+<aside class="wide">
+<figure><a href="evidence/review/removed.png"><img loading="lazy" src="evidence/review/removed.png" alt="旧消息清理结果"></a><figcaption>旧消息清理结果</figcaption></figure>
+<figure><a href="evidence/review/fallback.png"><img loading="lazy" src="evidence/review/fallback.png" alt="直接打开旧网址后的首页"></a><figcaption>直接打开旧网址后的首页</figcaption></figure>
+</aside></section>
+<section id="books">
+<small>05　/　05</small><h2>书目与装帧</h2><p>缺少内容时缩短空白，有可靠书目时按需展示。</p>
+<ul><li id="Q14"><b>Q14</b><div><h3>寄语紧随书况</h3><p>无简介时隐藏简介段，寄语紧接书况。书目匹配并有值时展示国别、简介，寄语单独保留。用临时书目验证后恢复空值。</p></div><span>V09 · 原型图 V09-1</span></li>
+<li id="Q15"><b>Q15</b><div><h3>无图书封用五种装帧</h3><p>优先使用实拍和匹配封面。无图时根据书名稳定选择一款配色与排版。用五本手填书检查区分度，并核对同一本从书架到书库和详情的封面一致。</p></div><span>V07 · V25 封面降级</span></li></ul>
+<aside class="wide">
+<figure><a href="evidence/review/bookFinal.png"><img loading="lazy" src="evidence/review/bookFinal.png" alt="详情 · 无简介时的寄语"></a><figcaption>详情 · 无简介时的寄语</figcaption></figure>
+<figure><a href="evidence/review/jackets.png"><img loading="lazy" src="evidence/review/jackets.png" alt="书架 · 五种无图装帧"></a><figcaption>书架 · 五种无图装帧</figcaption></figure>
+</aside></section>
+</main>
+<footer id="scope">
+<h3>验收范围和复测方式</h3>
+<p>本轮通过 6 项前端单元测试、18 项后端测试及 65 条端到端用例，未跳过。类型检查、契约生成比对、14 份迁移摘要校验和生产构建均通过。</p>
+<p>本次由本机 Chrome 执行 7 条新增专项用例。原有跨浏览器检查覆盖 Chromium、Firefox、WebKit 的 360、390、768、1280、1440 像素视口。另在 Firefox 与 WebKit 的 390 像素视口复核工具、折叠、分层退出与搜索，在 Chrome 模拟双指缩放并检查停船与恢复。手势使用浏览器触控模拟。独立预发和 iOS、Android 真机仍待验证，原有 <a href="M7.md">M7 上线阻断</a>保留。</p>
+<p>本地执行 <code>./ops/run-web.ps1 -Build -Test</code> 会创建独立测试结构。用例见 <a href="../../tests/e2e/harbor-review.spec.ts">首页与搜索</a>、<a href="../../tests/e2e/q-review.spec.ts">跨页与书目</a>。Q05、Q06 口径已同步至<a href="../../../../图书漂流平台/PRD细化/P0/PRD/图文一体化PRD/书屿_图文一体化PRD.html">图文 PRD</a>。</p>
+<p>V014 为书目增加可空的作者国别和简介。仅在关联版本的书名、作者匹配时取值。没有改写已有书目，没有对接新的外部数据源。原型与历史验收截图保留。</p>
+</footer></html>

@@ -1,0 +1,80 @@
+<view class="subpage-bg shelf-page">
+  <shuyu-nav mode="tab" title="我的书架" showPublish="{{loggedIn}}" />
+
+  <block wx:if="{{!loggedIn}}">
+    <view class="guest-wrap">
+      <view class="guest-letter">
+        <text class="guest-eyebrow">书屿 · 图书漂流</text>
+        <text class="guest-h1 serif">把喜欢的书放进书架</text>
+        <text class="guest-sub">登录后可管理放出的书、想读排位、交接进度和曾经接过的旅程。</text>
+      </view>
+      <button class="btn-primary" bindtap="onLogin">登录 / 注册</button>
+      <view class="btn-link guest-guide" bindtap="onOpenGuide">阅读漂流指南 ›</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="shelf-top">
+      <view class="quota-row">
+        <text class="quota-strong">想读名额　{{used}} / 2</text>
+        <text class="quota-credit">珍藏资格　{{credits}} 次</text>
+      </view>
+      <view wx:if="{{graceNotice}}" class="callout callout-warn">
+        <text class="callout-body">{{graceNotice}}</text>
+      </view>
+    </view>
+
+    <view class="shelf-tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="shelf-tab {{activeTab === item.key ? 'shelf-tab-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onSwitchTab"
+      >
+        <text>{{item.label}}</text>
+      </view>
+    </view>
+
+    <view class="shelf-list">
+      <block wx:if="{{rows.length}}">
+        <view
+          wx:for="{{rows}}"
+          wx:key="bookNo"
+          class="shelf-card"
+          data-book-no="{{item.bookNo}}"
+          bindtap="onOpenRow"
+        >
+          <book-cover title="{{item.title}}" author="{{item.author}}" coverKey="{{item.coverKey}}" photoId="{{item.photoId}}" widthRpx="{{104}}" />
+          <view class="shelf-card-info">
+            <view class="shelf-card-head">
+              <text class="shelf-card-title serif">{{item.title}}</text>
+              <text class="mode-tag {{item.mode === 'LOAN' ? 'mode-tag-loan' : ''}}">{{item.mode === 'LOAN' ? '借阅' : '漂流'}}</text>
+            </view>
+            <text class="shelf-card-sub">{{item.author}} · {{item.city}} · {{item.bookNo}}</text>
+            <view class="shelf-card-foot">
+              <status-badge status="{{item.publicStatus}}" customText="{{item.statusText}}" />
+              <view
+                wx:if="{{item.cycleId}}"
+                class="task-pill"
+                data-cycle-id="{{item.cycleId}}"
+                data-book-no="{{item.bookNo}}"
+                catchtap="onOpenTask"
+              >
+                <text>{{item.taskLabel}} ›</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <empty-state
+        wx:elif="{{!loading}}"
+        title="{{activeTab === 'mine' ? '还没有在架的书' : activeTab === 'waiting' ? '还没有排队想读的书' : activeTab === 'past' ? '还没有交出的阅读记录' : '还没有收藏的书'}}"
+        desc="让一本好书抵达下一站。"
+        actionText="{{activeTab === 'mine' ? '放一本书' : '去逛书库'}}"
+        bind:action="onEmptyAction"
+      />
+    </view>
+  </block>
+</view>

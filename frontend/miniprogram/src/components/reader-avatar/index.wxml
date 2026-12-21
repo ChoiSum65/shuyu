@@ -1,0 +1,7 @@
+<view
+  class="ra-shell {{isAnon ? 'ra-anon' : ''}}"
+  style="width: {{size}}rpx; height: {{size}}rpx; {{isAnon ? '' : 'background-position: ' + pos + ';'}}"
+  aria-label="{{ariaName}}"
+>
+  <text wx:if="{{isAnon}}" class="ra-anon-glyph" style="font-size: {{size * 0.44}}rpx;">匿</text>
+</view>

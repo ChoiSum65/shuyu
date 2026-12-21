@@ -1,0 +1,254 @@
+<view class="library-page">
+  <shuyu-nav mode="tab" title="书库" showPublish="{{true}}" />
+
+  <!-- 顶部仅搜书名或作者（业务规则：ISBN 用于放书） -->
+  <view class="search-wrap">
+    <view class="search-box">
+      <text class="search-icon">⌕</text>
+      <input
+        class="search-input"
+        type="text"
+        confirm-type="search"
+        value="{{q}}"
+        maxlength="80"
+        placeholder="搜索书名或作者"
+        bindinput="onInputSearch"
+        bindconfirm="onConfirmSearch"
+      />
+      <view wx:if="{{q}}" class="search-clear" bindtap="onClearSearch">✕</view>
+    </view>
+  </view>
+
+  <!-- Q04：输入非空关键词后隐藏引导横幅；清空后恢复 -->
+  <view wx:if="{{!q}}" class="discovery-banner">
+    <text class="discovery-title serif">让好书，漂向下一站</text>
+    <button
+      class="discovery-random-btn"
+      disabled="{{randomBusy}}"
+      bindtap="onRandomBook"
+      hover-class="btn-primary-hover"
+    >
+      <text>随机遇见一本 ›</text>
+    </button>
+  </view>
+
+  <!-- 分类条与筛选工具条 -->
+  <view class="lib-sticky-bar">
+    <scroll-view scroll-x="{{true}}" class="cat-scroll">
+      <view class="cat-row">
+        <view
+          wx:for="{{categories}}"
+          wx:key="*this"
+          class="cat-pill {{category === item ? 'cat-active' : ''}}"
+          data-cat="{{item}}"
+          bindtap="onSelectCategory"
+        >
+          <text>{{item}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="tools-row">
+      <view class="tool-trigger {{activeFilterCount > 0 ? 'tool-selected' : ''}}" bindtap="onOpenFilter">
+        <text>筛选</text>
+        <text wx:if="{{activeFilterCount > 0}}" class="filter-badge">{{activeFilterCount}}</text>
+      </view>
+      <view class="tool-trigger" bindtap="onOpenSort">
+        <text>{{sortLabel}} ▾</text>
+      </view>
+      <text class="tools-count">{{total}} 本</text>
+      <view class="view-switch">
+        <view class="view-btn {{!listView ? 'view-active' : ''}}" data-view="grid" bindtap="onToggleView">⊞</view>
+        <view class="view-btn {{listView ? 'view-active' : ''}}" data-view="list" bindtap="onToggleView">☰</view>
+      </view>
+    </view>
+
+    <!-- 已生效条件标签条 -->
+    <view wx:if="{{activeChips.length}}" class="chips-row">
+      <view
+        wx:for="{{activeChips}}"
+        wx:key="key"
+        class="cond-chip"
+        data-key="{{item.key}}"
+        bindtap="onRemoveChip"
+      >
+        <text class="cond-chip-text">{{item.label}}</text>
+        <text class="cond-chip-x">✕</text>
+      </view>
+      <view class="btn-link chips-clear" bindtap="onClearAllConditions">
+        <text>清空条件</text>
+      </view>
+    </view>
+  </view>
+
+  <block wx:if="{{loadError && !items.length}}">
+    <empty-state title="书库加载失败" desc="{{loadError}}" actionText="重新加载" bind:action="onRetry" />
+  </block>
+
+  <block wx:elif="{{!items.length && !loading}}">
+    <empty-state
+      title="没有找到匹配的书"
+      desc="换个关键词，或清除当前筛选条件看看。"
+      actionText="查看全部"
+      bind:action="onClearAllConditions"
+    />
+  </block>
+
+  <!-- 网格视图 -->
+  <view wx:elif="{{!listView}}" class="grid-collection">
+    <view
+      wx:for="{{items}}"
+      wx:key="bookNo"
+      class="grid-card"
+      data-book-no="{{item.bookNo}}"
+      bindtap="onOpenBook"
+    >
+      <view class="grid-gallery" style="background-color: {{item.tint}};">
+        <book-cover title="{{item.title}}" author="{{item.author}}" coverKey="{{item.coverKey}}" photoId="{{item.photoId}}" widthRpx="{{172}}" />
+        <view
+          class="card-bookmark {{item.saved ? 'card-bookmark-on' : ''}}"
+          data-book-no="{{item.bookNo}}"
+          catchtap="onToggleCardBookmark"
+        >
+          <text>{{item.saved ? '★' : '☆'}}</text>
+        </view>
+        <text wx:if="{{item.personalHint}}" class="card-hint-tag">{{item.personalHint}}</text>
+      </view>
+      <view class="card-caption">
+        <view class="card-title-row">
+          <text class="card-title serif">{{item.title}}</text>
+          <text class="mode-tag {{item.mode === 'LOAN' ? 'mode-tag-loan' : ''}}">{{item.modeText}}</text>
+        </view>
+        <view class="card-author-row">
+          <text class="card-author">{{item.author}}</text>
+          <text class="card-city">{{item.city}}</text>
+        </view>
+        <view class="card-nums">
+          <status-badge status="{{item.publicStatus}}" />
+          <text wx:if="{{item.isLive}}"> · {{item.queueSize}} 人排队 · {{item.trips}} 次</text>
+          <text wx:else> · 已结束</text>
+        </view>
+        <text class="card-updated">{{item.updatedText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 列表视图 -->
+  <view wx:else class="list-collection">
+    <view
+      wx:for="{{items}}"
+      wx:key="bookNo"
+      class="list-card"
+      data-book-no="{{item.bookNo}}"
+      bindtap="onOpenBook"
+    >
+      <view class="list-gallery" style="background-color: {{item.tint}};">
+        <book-cover title="{{item.title}}" author="{{item.author}}" coverKey="{{item.coverKey}}" photoId="{{item.photoId}}" widthRpx="{{124}}" />
+        <text wx:if="{{item.personalHint}}" class="card-hint-tag card-hint-sm">{{item.personalHint}}</text>
+      </view>
+      <view class="list-caption">
+        <view class="card-title-row list-title-row">
+          <text class="card-title serif">{{item.title}}</text>
+          <text class="mode-tag {{item.mode === 'LOAN' ? 'mode-tag-loan' : ''}}">{{item.modeText}}</text>
+        </view>
+        <text class="card-author">{{item.author}} · {{item.city}} · {{item.bookNo}}</text>
+        <text class="list-summary">{{item.summary}}</text>
+        <view class="card-nums">
+          <status-badge status="{{item.publicStatus}}" />
+          <text wx:if="{{item.isLive}}"> · {{item.queueSize}} 人排队 · {{item.trips}} 次{{item.modeText}} · {{item.updatedText}}</text>
+          <text wx:else> · 已结束 · {{item.updatedText}}</text>
+        </view>
+      </view>
+      <view
+        class="list-bookmark {{item.saved ? 'card-bookmark-on' : ''}}"
+        data-book-no="{{item.bookNo}}"
+        catchtap="onToggleCardBookmark"
+      >
+        <text>{{item.saved ? '★' : '☆'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{hasMore}}" class="load-more" bindtap="onLoadMore">
+    <text>{{loading ? '加载中…' : '查看更多 ▾'}}</text>
+  </view>
+  <text wx:elif="{{items.length}}" class="list-end">共 {{total}} 本实体书</text>
+
+  <!-- 筛选与排序底部抽屉 -->
+  <view wx:if="{{sheetMode}}" class="sheet-mask" bindtap="onCloseSheet">
+    <view class="sheet-panel" catchtap="">
+      <view class="sheet-head">
+        <text class="sheet-title">{{sheetMode === 'sort' ? '图书排序' : '筛选图书'}}</text>
+        <view class="sheet-close" bindtap="onCloseSheet">✕</view>
+      </view>
+
+      <scroll-view scroll-y="{{true}}" class="sheet-body">
+        <block wx:if="{{sheetMode === 'sort'}}">
+          <view
+            wx:for="{{sorts}}"
+            wx:key="key"
+            class="sort-option {{sort === item.key ? 'sort-active' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="onPickSort"
+          >
+            <text>{{item.label}}</text>
+            <text wx:if="{{sort === item.key}}">✓</text>
+          </view>
+        </block>
+
+        <block wx:else>
+          <text class="filter-group-title">流转方式</text>
+          <view class="filter-grid">
+            <view class="filter-chip {{draftMode === '' ? 'filter-chosen' : ''}}" data-field="mode" data-value="" bindtap="onPickDraftFilter">不限</view>
+            <view class="filter-chip {{draftMode === 'DRIFT' ? 'filter-chosen' : ''}}" data-field="mode" data-value="DRIFT" bindtap="onPickDraftFilter">漂流</view>
+            <view class="filter-chip {{draftMode === 'LOAN' ? 'filter-chosen' : ''}}" data-field="mode" data-value="LOAN" bindtap="onPickDraftFilter">借阅</view>
+          </view>
+
+          <text class="filter-group-title">当前状态</text>
+          <view class="filter-grid">
+            <view
+              wx:for="{{draftStatusOptions}}"
+              wx:key="key"
+              class="filter-chip {{draftStatus === item.key ? 'filter-chosen' : ''}}"
+              data-field="status"
+              data-value="{{item.key}}"
+              bindtap="onPickDraftFilter"
+            >
+              <text>{{item.label}}</text>
+            </view>
+          </view>
+          <text wx:if="{{draftStatus === 'NO_QUEUE'}}" class="r10-hint">
+            仍在流转且当前队列为零，可能正在阅读或借出。
+          </text>
+
+          <text class="filter-group-title">所在城市</text>
+          <view class="filter-grid filter-grid-4">
+            <view class="filter-chip {{draftCity === '' ? 'filter-chosen' : ''}}" data-field="city" data-value="" bindtap="onPickDraftFilter">全部</view>
+            <view
+              wx:for="{{cities}}"
+              wx:key="*this"
+              class="filter-chip {{draftCity === item ? 'filter-chosen' : ''}}"
+              data-field="city"
+              data-value="{{item}}"
+              bindtap="onPickDraftFilter"
+            >
+              <text>{{item}}</text>
+            </view>
+          </view>
+        </block>
+      </scroll-view>
+
+      <view wx:if="{{sheetMode === 'filter'}}" class="sheet-foot">
+        <button class="btn-secondary" bindtap="onResetDraftFilter">重置</button>
+        <button
+          class="btn-primary"
+          disabled="{{estimateLoading}}"
+          bindtap="onApplyFilter"
+          hover-class="btn-primary-hover"
+        >
+          <text>{{estimateLoading ? '正在计算…' : estimateFailed ? '查看结果' : '查看 ' + draftEstimate + ' 本书'}}</text>
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

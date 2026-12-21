@@ -1,0 +1,40 @@
+<view class="subpage-bg terms-page">
+  <shuyu-nav mode="sub" title="{{kind === 'terms' ? '用户协议' : '隐私政策'}}" backLabel="返回" />
+
+  <view class="terms-body">
+    <view class="terms-tabs">
+      <view
+        class="terms-tab {{kind === 'terms' ? 'terms-tab-active' : ''}}"
+        data-kind="terms"
+        bindtap="onSwitchKind"
+      >
+        用户协议
+      </view>
+      <view
+        class="terms-tab {{kind === 'privacy' ? 'terms-tab-active' : ''}}"
+        data-kind="privacy"
+        bindtap="onSwitchKind"
+      >
+        隐私政策
+      </view>
+    </view>
+
+    <view class="terms-hero">
+      <text class="terms-eyebrow">书屿 · 图书漂流平台</text>
+      <text class="terms-h1 serif">{{kind === 'terms' ? '用户协议' : '隐私政策'}}</text>
+      <text class="terms-ver">当前生效版本：{{agreementVersion}}</text>
+    </view>
+
+    <view wx:for="{{clauses}}" wx:key="title" class="panel">
+      <text class="panel-title">{{item.title}}</text>
+      <text class="clause-body">{{item.body}}</text>
+    </view>
+
+    <text class="note-text">阅读本说明不会自动勾选同意或提交注册，返回后将保留你已填写的表单内容。</text>
+  </view>
+
+  <view class="safe-bottom-spacer"></view>
+  <view class="fixed-footer">
+    <button class="btn-primary" bindtap="onAcknowledge" hover-class="btn-primary-hover">知道了</button>
+  </view>
+</view>

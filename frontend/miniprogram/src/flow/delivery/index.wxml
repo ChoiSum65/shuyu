@@ -1,0 +1,59 @@
+<view class="subpage-bg delivery-page">
+  <shuyu-nav mode="sub" title="{{isEdit ? '更正交付信息' : isReturning ? '寄回图书' : '填写寄出信息'}}" backLabel="返回" />
+
+  <view wx:if="{{book && transfer}}" class="delivery-body">
+    <view class="copy-tile">
+      <book-cover title="{{book.title}}" author="{{book.author}}" coverKey="{{book.coverKey || ''}}" photoId="{{book.photos[0] || ''}}" widthRpx="{{96}}" />
+      <view class="copy-tile-info">
+        <text class="copy-tile-title">{{book.title}}</text>
+        <text class="copy-tile-meta">{{book.author}}</text>
+        <text class="copy-tile-no">{{book.bookNo}}</text>
+      </view>
+    </view>
+
+    <view class="panel">
+      <text class="panel-title">{{isReturning ? '归还地址' : '收件地址'}}</text>
+      <text class="addr-detail">{{addressText}}</text>
+    </view>
+
+    <view class="panel">
+      <text class="panel-title">交付方式</text>
+      <view class="method-row">
+        <view class="method-chip {{method === 'EXPRESS' ? 'method-chosen' : ''}}" data-method="EXPRESS" bindtap="onPickMethod">
+          寄快递
+        </view>
+        <view class="method-chip {{method === 'IN_PERSON' ? 'method-chosen' : ''}}" data-method="IN_PERSON" bindtap="onPickMethod">
+          当面交付
+        </view>
+      </view>
+
+      <block wx:if="{{method === 'EXPRESS'}}">
+        <text class="field-label">快递单号（8–22 位字母或数字）</text>
+        <input
+          class="field-input"
+          value="{{tracking}}"
+          maxlength="22"
+          placeholder="请输入真实寄出的快递单号"
+          bindinput="onInputTracking"
+        />
+        <text class="note-text">实际寄出后再提交，单号全局不可重复使用。快递填单满 24 小时后开放手动签收。</text>
+      </block>
+      <text wx:else class="note-text">请在当面将书交给对方后再确认，对方可立即手动签收。</text>
+
+      <text wx:if="{{errorText}}" class="field-error">{{errorText}}</text>
+    </view>
+
+    <view wx:if="{{isEdit && autoAtText}}" class="callout">
+      <text class="callout-title">自动签收时刻保持不变</text>
+      <text class="callout-body">更正交付信息不会重置首次交付起算的 15 天自动签收期限（{{autoAtText}}）。</text>
+    </view>
+    <text wx:else class="note-text">交付后不可撤回或退出。本程首次交付满 15 天系统自动签收。请勿在书中夹带现金或证件。</text>
+  </view>
+
+  <view class="safe-bottom-spacer"></view>
+  <view class="fixed-footer">
+    <button class="btn-primary" disabled="{{submitting}}" bindtap="onSubmit" hover-class="btn-primary-hover">
+      {{isEdit ? '保存更正' : method === 'IN_PERSON' ? '确认当面交付' : isReturning ? '确认寄回' : '确认寄出'}}
+    </button>
+  </view>
+</view>

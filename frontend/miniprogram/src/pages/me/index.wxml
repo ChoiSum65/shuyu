@@ -1,0 +1,219 @@
+<view class="subpage-bg me-page">
+  <shuyu-nav mode="tab" title="我的" showPublish="{{loggedIn}}" />
+
+  <block wx:if="{{!loggedIn}}">
+    <view class="guest-wrap">
+      <view class="guest-letter">
+        <text class="guest-eyebrow">书屿 · 图书漂流</text>
+        <text class="guest-h1 serif">遇见你的下一本书</text>
+        <text class="guest-sub">登录后查看想读名额、本人待办、地址簿、珍藏资格与公开漂流足迹。</text>
+      </view>
+      <button class="btn-primary" bindtap="onLogin" hover-class="btn-primary-hover">登录 / 注册</button>
+      <view class="guest-links">
+        <view class="btn-link" bindtap="onRegister">注册新账号</view>
+        <view class="btn-link" bindtap="onOpenGuide">漂流指南 ›</view>
+      </view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="me-body">
+      <view class="profile-hero">
+        <view class="identity-row">
+          <reader-avatar avatar="{{avatar}}" size="{{112}}" />
+          <view class="identity-copy">
+            <view class="identity-head-line">
+              <text class="identity-name serif">{{name}}</text>
+              <view class="edit-pill" bindtap="onEditProfile">编辑资料</view>
+            </view>
+            <text wx:if="{{bio}}" class="identity-bio">{{bio}}</text>
+            <text wx:else class="identity-bio identity-bio-placeholder" bindtap="onEditProfile">写一句话，介绍自己的阅读喜好</text>
+          </view>
+        </view>
+        <view class="counters-row">
+          <view class="counter-cell"><text class="counter-num">{{sent}}</text><text>放出书籍</text></view>
+          <view class="counter-cell"><text class="counter-num">{{received}}</text><text>接过书籍</text></view>
+          <view class="counter-cell"><text class="counter-num">{{places}}</text><text>途经城市</text></view>
+        </view>
+      </view>
+
+      <!-- 资格限制提醒（暂停宽限与负余额独立展示，可同时出现，V18） -->
+      <view wx:if="{{paused}}" class="callout callout-warn">
+        <text class="callout-title">新排队与接受邀请已暂停</text>
+        <text class="callout-body">
+          {{graceDeadlineText ? '已有排位的 7 天宽限截止至 ' + graceDeadlineText + '，实际队首和已选交接者保留排位。放一本书或恢复原册可立即恢复资格。' : '你主动下架了最后一本在架书。上架一本书或恢复流转即可恢复排队资格。'}}
+        </text>
+        <view class="btn-link callout-action" bindtap="onGoPublish">去放一本书 ›</view>
+      </view>
+
+      <view wx:if="{{negativeCredits}}" class="callout callout-warn">
+        <text class="callout-title">珍藏余额为负（{{credits}} 次）</text>
+        <text class="callout-body">当前暂停新排队与接受新书。亲自传出本人上架的漂流书并待对方签收后，余额将恢复。</text>
+      </view>
+
+      <view wx:if="{{loadError}}" class="panel load-err-panel">
+        <text class="note-text">暂时无法加载完整的个人资料与待办，请重试。</text>
+        <view class="btn-link" bindtap="onRetry">重新加载</view>
+      </view>
+
+      <!-- 本人待办（直达当次交接，V18） -->
+      <view wx:if="{{tasks.length}}" class="panel">
+        <text class="panel-title">我的待办</text>
+        <view
+          wx:for="{{tasks}}"
+          wx:key="cycleId"
+          class="task-row"
+          data-cycle-id="{{item.cycleId}}"
+          data-book-no="{{item.bookNo}}"
+          bindtap="onOpenTask"
+        >
+          <view class="task-copy">
+            <text class="task-title serif">《{{item.title}}》</text>
+            <text class="task-no">{{item.bookNo}}</text>
+          </view>
+          <text class="task-cta">{{item.label}} ›</text>
+        </view>
+      </view>
+
+      <!-- 个人管理：名额与资格双格 + 常用入口 -->
+      <view class="panel">
+        <view class="quota-bar">
+          <view class="quota-item">
+            <text class="quota-label">想读名额</text>
+            <text class="quota-value">{{used}} / 2</text>
+          </view>
+          <view class="quota-divider"></view>
+          <view class="quota-item" bindtap="onOpenCreditHelp">
+            <text class="quota-label">珍藏资格 ›</text>
+            <text class="quota-value {{negativeCredits ? 'quota-warn' : ''}}">{{credits}} 次</text>
+          </view>
+        </view>
+
+        <view class="menu-row" data-tab="mine" bindtap="onOpenShelfTab">
+          <text>我的书架</text>
+          <view class="menu-right"><text class="menu-count">{{shelfCount}}</text><text class="menu-arrow">›</text></view>
+        </view>
+        <view class="menu-row" data-tab="waiting" bindtap="onOpenShelfTab">
+          <text>我想读的</text>
+          <view class="menu-right"><text class="menu-count">{{waitingCount}}</text><text class="menu-arrow">›</text></view>
+        </view>
+        <view class="menu-row" data-tab="saved" bindtap="onOpenShelfTab">
+          <text>我的收藏</text>
+          <view class="menu-right"><text class="menu-count">{{savedCount}}</text><text class="menu-arrow">›</text></view>
+        </view>
+        <view class="menu-row" bindtap="onOpenMessages">
+          <text>消息中心</text>
+          <view class="menu-right">
+            <text wx:if="{{unreadBadge}}" class="unread-badge">{{unreadBadge}}</text>
+            <text class="menu-arrow">›</text>
+          </view>
+        </view>
+        <view class="menu-row" bindtap="onOpenAddresses">
+          <text>地址管理</text>
+          <text class="menu-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="panel">
+        <view class="menu-row" bindtap="onPreviewPublicProfile">
+          <text>预览公开主页</text>
+          <text class="menu-arrow">›</text>
+        </view>
+        <view class="menu-row" bindtap="onBindWechat">
+          <text>{{wechatBound ? '微信已绑定' : '关联微信身份'}}</text>
+          <text class="{{wechatBound ? 'menu-meta' : 'menu-arrow'}}">{{wechatBound ? '已连通' : '›'}}</text>
+        </view>
+        <view class="menu-row" bindtap="onSwitchAccount">
+          <text>切换账号</text>
+          <text class="menu-arrow">›</text>
+        </view>
+        <view class="menu-row" bindtap="onOpenGuide">
+          <text>漂流指南</text>
+          <text class="menu-arrow">›</text>
+        </view>
+        <view class="menu-row menu-row-danger" bindtap="onLogout">
+          <text>退出登录</text>
+          <text class="menu-arrow">›</text>
+        </view>
+      </view>
+
+      <!-- 本人漂流足迹（V19） -->
+      <view class="panel">
+        <text class="panel-title">漂流足迹</text>
+        <view class="foot-tabs">
+          <view
+            wx:for="{{footTabs}}"
+            wx:key="key"
+            class="foot-tab {{activeFootTab === item.key ? 'foot-tab-active' : ''}}"
+            data-tab="{{item.key}}"
+            bindtap="onSelectFootTab"
+          >
+            {{item.label}}
+          </view>
+        </view>
+
+        <block wx:if="{{footprints.length}}">
+          <view wx:for="{{footprints}}" wx:key="key" class="foot-entry">
+            <view class="foot-event-head">
+              <text class="foot-event-kind">{{item.eventLabel}}</text>
+              <text class="foot-event-meta">{{item.city}} · {{item.dayText}}</text>
+            </view>
+            <view class="foot-book-row" data-book-no="{{item.bookNo}}" bindtap="onOpenBook">
+              <book-cover
+                title="{{item.title}}"
+                author="{{item.author}}"
+                coverKey="{{item.coverKey}}"
+                photoId="{{item.photoId}}"
+                widthRpx="{{92}}"
+              />
+              <view class="foot-book-copy">
+                <view class="foot-title-line">
+                  <text class="foot-book-title serif">{{item.title}}</text>
+                  <text class="mode-tag {{item.isLoan ? 'mode-tag-loan' : ''}}">{{item.modeLabel}}</text>
+                </view>
+                <text class="foot-book-author">{{item.author}}</text>
+                <text wx:if="{{item.note}}" class="foot-book-note">{{item.note}}</text>
+                <view class="foot-bottom-line">
+                  <text class="foot-book-where">{{item.statusText}} · {{item.currentCity}} · {{item.trips}} 次接力</text>
+                  <text
+                    wx:if="{{item.taskCycleId}}"
+                    class="foot-task-link"
+                    data-cycle-id="{{item.taskCycleId}}"
+                    data-book-no="{{item.bookNo}}"
+                    catchtap="onOpenTask"
+                  >{{item.taskLabel}} ›</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </block>
+
+        <view wx:else class="foot-empty">
+          <text class="foot-empty-title">{{footEmptyTitle}}</text>
+          <view class="btn-link" bindtap="onFootEmptyAction">{{footEmptyAction}} ›</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 珍藏资格规则说明抽屉（V40，明确区分收藏与珍藏） -->
+  <view wx:if="{{showCreditModal}}" class="sheet-mask" bindtap="onCloseCreditHelp">
+    <view class="sheet-panel" catchtap="">
+      <view class="sheet-head">
+        <text class="sheet-title">珍藏资格说明</text>
+        <view class="sheet-close" bindtap="onCloseCreditHelp">✕</view>
+      </view>
+      <view class="sheet-body">
+        <view class="callout">
+          <text class="callout-title">当前余额：{{credits}} 次</text>
+          <text class="callout-body">收藏仅作书签，不占名额；珍藏会让实体书退出公开流转（珍藏写入将在下一期开放）。</text>
+        </view>
+        <text class="note-text">1. 只有本人上架并亲自传出的漂流书，由其他读者手动或自动签收后，才增加 1 次珍藏资格。转传别人的书、借出与归还均不增加。</text>
+        <text class="note-text">2. 下架他人上架的漂流书会扣减当前持有人 1 次珍藏资格，最低为 −1；余额为负时暂停新排队和接受新书，恢复上架不退还扣减。</text>
+      </view>
+      <view class="sheet-foot">
+        <button class="btn-primary" bindtap="onCloseCreditHelp">知道了</button>
+      </view>
+    </view>
+  </view>
+</view>

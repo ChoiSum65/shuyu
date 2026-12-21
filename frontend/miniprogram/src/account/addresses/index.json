@@ -1,0 +1,7 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "shuyu-nav": "/components/shuyu-nav/index",
+    "empty-state": "/components/empty-state/index"
+  }
+}

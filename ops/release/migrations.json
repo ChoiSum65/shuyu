@@ -1,0 +1,17 @@
+{
+  "V001__public_copy.sql": "f61d5c2aaf6b379b8c6828570c19fa09d2e18442c0986d652e7618f130f35770",
+  "V002__invitation_context.sql": "3b99e8ee32c8e88f3046506c0e1dda946c35340ea791ba562d286853b7f294d3",
+  "V003__identity.sql": "38329d36df6971c20d093c8a58e3c10550dc8d4c8b0bc8c49c049c55bb05e583",
+  "V004__regions_and_addresses.sql": "b1dd9d4b5081bd9d7f8823e6cdf682da1141b79b45879b7692d9cd755c789bfb",
+  "V005__bookmark.sql": "35a96a03739e90f3f25da7ac25da46d3525a085b789c37ea9ff6ab8a2346d51d",
+  "V006__publishing.sql": "b731ba270ea52e59df2b8fe0aadc26a004dce36a8adc0ca98419b5ddb9bcb277",
+  "V007__edition_cover.sql": "3a25564a29726587790f5064236055eebbf5dc9bdafbc0791394790427d040bb",
+  "V008__queue_updates.sql": "cf6e9b32fb106db54cb4a6cde4fcaeae6d61d14de32f82ff9e21c046bca3dc70",
+  "V009__queue_and_invitation.sql": "e02867d49458032af024333baa5a76a59d6211f55869f7fcc59994149b47e9ea",
+  "V010__drift_delivery.sql": "37a6bd7427f2d6a9c494c2bba82cd0384f6fb412ddf7a0bf02571020cb2d8d8b",
+  "V011__loan_return.sql": "6fdf5a03868d9061bdd7b6a0c024a49055254f2ff135ef9a4800bffd95daf8fe",
+  "V012__archive.sql": "0a337ad8a86d75f7e6e6872d76c569544150a4d085a49872ca607c33b651751c",
+  "V013__archive_history.sql": "f696ff651bd6702b55a310614286fe40bd7dc009d912944d8d87d743df3c92e6",
+  "V014__edition_details.sql": "eb081bccd9660ee3d2c884505718df2a87cdd63747f779f4bafb72ec10b24f62",
+  "V015__miniprogram_auth.sql": "de0f0a1caad6ba86729870230c553793aa546832b941e85d42e041ed293cb18e"
+}

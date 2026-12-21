@@ -1,0 +1,396 @@
+<view class="home-page">
+  <shuyu-nav
+    mode="home"
+    showSearch="{{true}}"
+    showPublish="{{true}}"
+    transparent="{{true}}"
+    bind:search="onOpenSearch"
+  />
+
+  <view wx:if="{{returnAlertCount > 0}}" class="return-alert-bar" bindtap="onOpenReturnAlert">
+    <text>归还地址有 {{returnAlertCount}} 条更新待知悉，点击查看 ›</text>
+  </view>
+
+  <block wx:if="{{loadError}}">
+    <empty-state title="暂时无法连接" desc="{{loadError}}" actionText="重新加载" bind:action="onRetry" />
+  </block>
+
+  <block wx:elif="{{isEmpty && !loading}}">
+    <empty-state
+      title="等待第一本书启航"
+      desc="放一本书，让它遇见下一位读者。"
+      actionText="放一本书"
+      bind:action="onOpenPublishEmpty"
+    />
+  </block>
+
+  <block wx:else>
+    <!-- 首屏标题与随风漂流 -->
+    <view class="hero-banner">
+      <view class="hero-copy">
+        <view class="hero-h1 serif">
+          <text>此刻，书正在</text>
+          <text class="hero-underline">路上</text>
+        </view>
+        <view class="hero-stats">
+          <text class="stat-num">{{statsBooks}}</text>
+          <text> 本书，在 </text>
+          <text class="stat-num">{{statsCities}}</text>
+          <text> 座城市间，连接 </text>
+          <text class="stat-num">{{statsReaders}}</text>
+          <text> 位读者</text>
+        </view>
+      </view>
+      <button class="wind-btn" bindtap="onWander" hover-class="btn-primary-hover">
+        <text class="wind-icon">➤</text>
+        <text>随风漂流</text>
+      </button>
+    </view>
+
+    <!-- 四主题药丸切换 -->
+    <view class="theme-bar">
+      <view
+        wx:for="{{themes}}"
+        wx:key="key"
+        class="theme-item {{activeTheme === item.key ? 'theme-active' : ''}}"
+        data-theme="{{item.key}}"
+        bindtap="onSelectTheme"
+      >
+        <text>{{item.label}}</text>
+      </view>
+    </view>
+
+    <!-- Canvas 2D 地图区 -->
+    <view class="map-zone" style="height: {{mapHeightPx}}px;">
+      <canvas
+        id="harborCanvas"
+        type="2d"
+        class="harbor-canvas"
+        disable-scroll="{{true}}"
+        bindtouchstart="onMapTouchStart"
+        bindtouchmove="onMapTouchMove"
+        bindtouchend="onMapTouchEnd"
+        bindtouchcancel="onMapTouchEnd"
+      />
+      <view class="finder-pill" bindtap="onOpenCitiesSheet" hover-class="btn-primary-hover">
+        <text>◎ 找城市</text>
+      </view>
+      <view class="map-tools">
+        <view class="map-tool-btn map-tool-single" bindtap="onResetMap" hover-class="btn-primary-hover">
+          <text>⌖</text>
+        </view>
+        <view class="map-zoom-stack">
+          <view class="map-tool-btn" data-dir="1" bindtap="onZoomMap" hover-class="btn-primary-hover">
+            <text>＋</text>
+          </view>
+          <view class="map-tool-divider"></view>
+          <view class="map-tool-btn" data-dir="-1" bindtap="onZoomMap" hover-class="btn-primary-hover">
+            <text>－</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 可收展故事卡 / 城市书单卡 -->
+    <view
+      class="story-deck {{folded ? 'story-deck-folded' : ''}}"
+      bindtouchstart="onCardTouchStart"
+      bindtouchend="onCardTouchEnd"
+    >
+      <view
+        class="deck-handle"
+        data-zone="handle"
+        bindtap="onToggleFold"
+        catchtouchstart="onCardTouchStart"
+        catchtouchend="onCardTouchEnd"
+      >
+        <view class="handle-bar"></view>
+      </view>
+
+      <!-- 收起态 -->
+      <view wx:if="{{folded && (story || selectedTown)}}" class="deck-mini" bindtap="onToggleFold">
+        <book-cover
+          wx:if="{{!selectedTown && story}}"
+          title="{{story.title}}"
+          author="{{story.author}}"
+          coverKey="{{story.coverKey}}"
+          photoId="{{story.photoId}}"
+          widthRpx="{{52}}"
+        />
+        <text class="deck-mini-title serif">{{selectedTown || story.title}}</text>
+        <text class="deck-mini-up">⌃ 展开</text>
+      </view>
+
+      <!-- 城市书单态 -->
+      <view wx:elif="{{selectedTown}}" class="town-panel">
+        <view class="town-head">
+          <view class="town-back" bindtap="onPopHistory">‹ 返回</view>
+          <text class="town-name serif">{{selectedTown}}</text>
+          <view class="btn-link" bindtap="onOpenCitiesSheet">换座城市 ▾</view>
+        </view>
+        <scroll-view scroll-y="{{true}}" class="town-scroll">
+          <text class="town-group-title">正在此地 · {{townHere.length}}</text>
+          <block wx:if="{{townHere.length}}">
+            <view
+              wx:for="{{townHere}}"
+              wx:key="bookNo"
+              class="town-row"
+              data-book-no="{{item.bookNo}}"
+              bindtap="onTapTownBook"
+            >
+              <book-cover title="{{item.title}}" author="{{item.author}}" coverKey="{{item.coverKey}}" photoId="{{item.photoId}}" widthRpx="{{72}}" />
+              <view class="town-row-info">
+                <view class="town-row-title-line">
+                  <text class="town-row-title serif">{{item.title}}</text>
+                  <text class="mode-tag {{item.mode === 'LOAN' ? 'mode-tag-loan' : ''}}">{{item.mode === 'LOAN' ? '借阅' : '漂流'}}</text>
+                </view>
+                <text class="town-row-sub">{{item.author}} · {{item.statusText}}</text>
+              </view>
+              <text class="row-arrow">›</text>
+            </view>
+          </block>
+          <view wx:else class="btn-link" bindtap="onWander">暂时没有在此地的书，随风漂流 →</view>
+
+          <block wx:if="{{townPast.length}}">
+            <text class="town-group-title">曾经路过 · {{townPast.length}}</text>
+            <view
+              wx:for="{{townPast}}"
+              wx:key="bookNo"
+              class="town-row"
+              data-book-no="{{item.bookNo}}"
+              bindtap="onTapTownBook"
+            >
+              <book-cover title="{{item.title}}" author="{{item.author}}" coverKey="{{item.coverKey}}" photoId="{{item.photoId}}" widthRpx="{{72}}" />
+              <view class="town-row-info">
+                <text class="town-row-title serif">{{item.title}}</text>
+                <text class="town-row-sub">现已抵达 {{item.city}}</text>
+              </view>
+              <text class="row-arrow">›</text>
+            </view>
+          </block>
+
+          <view wx:if="{{townHasMore}}" class="town-more-link" bindtap="onLoadMoreTown">
+            <text>{{townLoadingMore ? '加载中…' : '加载更多城市图书 ▾'}}</text>
+          </view>
+        </scroll-view>
+        <button class="btn-primary town-lib-btn" bindtap="onViewCityLibrary">
+          查看{{selectedTown}}的全部图书 →
+        </button>
+      </view>
+
+      <!-- 故事卡展开态 -->
+      <view wx:elif="{{story}}" class="story-body">
+        <view class="story-row">
+          <view class="story-cover-wrap" bindtap="onOpenBookDetail">
+            <book-cover
+              title="{{story.title}}"
+              author="{{story.author}}"
+              coverKey="{{story.coverKey}}"
+              photoId="{{story.photoId}}"
+              widthRpx="{{128}}"
+            />
+          </view>
+          <view class="story-meta">
+            <view class="story-controls">
+              <view wx:if="{{focused}}" class="btn-link story-back-link" bindtap="onPopHistory">‹ 这本书的旅程</view>
+              <text wx:else class="story-counter">{{story.indexText}}</text>
+              <view class="ctrl-btns">
+                <view class="ctrl-icon" data-delta="-1" bindtap="onStepStory">‹</view>
+                <view class="ctrl-play {{paused ? 'ctrl-paused' : ''}}" bindtap="onTogglePlay">
+                  <text>{{paused ? '▶' : '❚❚'}}</text>
+                </view>
+                <view class="ctrl-icon" data-delta="1" bindtap="onStepStory">›</view>
+              </view>
+            </view>
+            <view class="story-title-line" bindtap="onOpenBookDetail">
+              <text class="story-title serif">{{story.title}}</text>
+              <text class="mode-tag {{story.mode === 'LOAN' ? 'mode-tag-loan' : ''}}">{{story.modeText}}</text>
+            </view>
+            <text class="story-author">{{story.author}}</text>
+          </view>
+        </view>
+
+        <view class="journey-line">
+          <view class="route-link" bindtap="onEnterFocus">
+            <text>{{story.routeText}} ›</text>
+          </view>
+          <text class="journey-stats">{{story.tripsText}} · {{story.queueText}}</text>
+        </view>
+
+        <scroll-view wx:if="{{focused}}" scroll-x="{{true}}" class="station-tabs">
+          <view class="station-tabs-inner">
+            <view
+              wx:for="{{story.stationTabs}}"
+              wx:key="index"
+              class="station-chip {{item.active ? 'station-chip-active' : ''}}"
+              data-index="{{item.index}}"
+              bindtap="onPickStation"
+            >
+              <text>{{item.city}}{{item.returning ? ' ↩' : ''}}</text>
+            </view>
+          </view>
+        </scroll-view>
+
+        <view class="excerpt-box">
+          <view class="excerpt-head">
+            <view
+              class="excerpt-reader-tap"
+              data-reader-id="{{story.readerId}}"
+              catchtap="onTapStoryReader"
+            >
+              <reader-avatar avatar="{{story.readerAvatar}}" anonymous="{{story.readerAnonymous}}" size="{{42}}" />
+              <text class="excerpt-reader">{{story.readerName}}</text>
+            </view>
+            <view class="excerpt-city-tap" data-city="{{story.readerCity}}" catchtap="onTapStoryCity">
+              <text class="excerpt-city">· {{story.readerCity}} ›</text>
+            </view>
+            <text class="excerpt-quote-mark">”</text>
+          </view>
+          <view class="excerpt-words-tap" bindtap="onOpenQuoteSheet">
+            <text class="excerpt-words">{{story.quoteText}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{focused && story.readerCity}}" class="focus-branch-row">
+          <view class="btn-link focus-branch-link" data-city="{{story.readerCity}}" bindtap="onTapStoryCity">
+            <text>从{{story.readerCity}}发现另一本书 →</text>
+          </view>
+        </view>
+
+        <view class="story-actions">
+          <button
+            class="btn-primary story-act-btn {{story.primaryDisabled ? 'btn-disabled' : ''}}"
+            disabled="{{story.primaryDisabled}}"
+            bindtap="onPrimaryAction"
+            hover-class="btn-primary-hover"
+          >
+            <text>{{story.primaryLabel}}</text>
+          </button>
+          <button class="btn-secondary story-act-btn" bindtap="onSecondaryAction" hover-class="btn-primary-hover">
+            <text>{{story.secondaryLabel}} →</text>
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 漂流动态横条 -->
+    <view wx:if="{{currentTicker}}" class="ticker-bar">
+      <view class="ticker-label" bindtap="onOpenFeedSheet">
+        <view class="ticker-dot"></view>
+        <text class="ticker-name">漂流动态</text>
+      </view>
+      <view class="ticker-divider"></view>
+      <view class="ticker-event" data-book-no="{{currentTicker.bookNo}}" bindtap="onTapActivityItem">
+        <reader-avatar avatar="{{currentTicker.avatar}}" anonymous="{{currentTicker.anonymous}}" size="{{48}}" />
+        <view class="ticker-copy">
+          <text class="ticker-who">{{currentTicker.reader}} · {{currentTicker.city}}</text>
+          <text class="ticker-desc">{{currentTicker.desc}}</text>
+        </view>
+        <text class="ticker-time">{{currentTicker.timeText}}</text>
+        <text class="row-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 值得遇见的书 -->
+    <view wx:if="{{picks.length}}" class="recommend-section">
+      <view class="recommend-head">
+        <text class="recommend-title serif">值得遇见的书</text>
+        <view wx:if="{{canShufflePicks}}" class="btn-link" bindtap="onShufflePicks">↻ 换一批</view>
+      </view>
+      <view class="picks-list">
+        <view
+          wx:for="{{picks}}"
+          wx:key="bookNo"
+          class="pick-card"
+          data-book-no="{{item.bookNo}}"
+          bindtap="onTapPickCard"
+        >
+          <book-cover title="{{item.title}}" author="{{item.author}}" coverKey="{{item.coverKey}}" photoId="{{item.photoId}}" widthRpx="{{128}}" />
+          <view class="pick-info">
+            <text class="pick-eyebrow">{{item.eyebrow}}</text>
+            <text class="pick-title serif">{{item.title}}</text>
+            <text class="pick-quote">{{item.quote}}</text>
+            <view class="pick-byline">
+              <reader-avatar avatar="{{item.readerAvatar}}" anonymous="{{item.readerAnonymous}}" size="{{34}}" />
+              <text class="pick-byline-text">{{item.readerName}} · {{item.city}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 底部抽屉：探索城市 / 漂流动态 / 完整故事 -->
+  <view wx:if="{{sheetMode}}" class="sheet-mask" bindtap="onCloseSheet">
+    <view class="sheet-panel" catchtap="">
+      <view class="sheet-head">
+        <text class="sheet-title">
+          {{sheetMode === 'cities' ? '探索城市' : sheetMode === 'feed' ? '漂流动态' : '《' + quoteDetail.title + '》'}}
+        </text>
+        <view class="sheet-close" bindtap="onCloseSheet">✕</view>
+      </view>
+
+      <scroll-view scroll-y="{{true}}" class="sheet-body">
+        <block wx:if="{{sheetMode === 'cities'}}">
+          <view
+            wx:if="{{myCity}}"
+            class="my-city-card"
+            data-city="{{myCity}}"
+            bindtap="onTapCityOption"
+          >
+            <view class="my-city-left">
+              <text class="my-city-tag">我的城市</text>
+              <text class="my-city-name serif">{{myCity}}</text>
+            </view>
+            <text class="my-city-go">探索本地图书 ›</text>
+          </view>
+          <text class="note-text">已留下足迹的 {{allCities.length}} 座城市</text>
+          <view class="city-grid">
+            <view
+              wx:for="{{allCities}}"
+              wx:key="*this"
+              class="city-pill {{selectedTown === item ? 'city-pill-active' : ''}}"
+              data-city="{{item}}"
+              bindtap="onTapCityOption"
+            >
+              <text>{{item}}</text>
+            </view>
+          </view>
+        </block>
+
+        <block wx:elif="{{sheetMode === 'feed'}}">
+          <view
+            wx:for="{{activityList}}"
+            wx:key="bookNo"
+            class="feed-row"
+            data-book-no="{{item.bookNo}}"
+            bindtap="onTapActivityItem"
+          >
+            <reader-avatar avatar="{{item.avatar}}" anonymous="{{item.anonymous}}" size="{{64}}" />
+            <view class="feed-info">
+              <text class="feed-who">{{item.reader}} · {{item.city}}</text>
+              <text class="feed-desc">{{item.desc}}</text>
+            </view>
+            <text class="feed-time">{{item.timeText}}</text>
+          </view>
+        </block>
+
+        <block wx:elif="{{sheetMode === 'quote'}}">
+          <view class="quote-author-line" data-reader-id="{{quoteDetail.readerId}}" bindtap="onTapStoryReader">
+            <text class="note-text">{{quoteDetail.reader}} · {{quoteDetail.city}}</text>
+          </view>
+          <view class="quote-soft-box">
+            <text>{{quoteDetail.text}}</text>
+          </view>
+        </block>
+      </scroll-view>
+
+      <view wx:if="{{sheetMode === 'quote'}}" class="sheet-foot">
+        <button class="btn-secondary" data-city="{{quoteDetail.city}}" bindtap="onTapCityOption">
+          探索{{quoteDetail.city}}
+        </button>
+        <button class="btn-primary" bindtap="onOpenBookDetail">查看单册详情</button>
+      </view>
+    </view>
+  </view>
+</view>

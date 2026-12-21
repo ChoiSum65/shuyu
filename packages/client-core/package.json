@@ -1,0 +1,7 @@
+{
+  "name": "@shuyu/client-core",
+  "private": true,
+  "dependencies": {"@shuyu/contracts":"workspace:*"},
+  "type": "module",
+  "exports": "./index.ts"
+}

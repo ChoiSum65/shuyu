@@ -1,0 +1,73 @@
+{
+  "executedAt": "2026-12-21T08:16:38.715Z",
+  "schema": "test_mp3_e2e_fa99329921ba",
+  "checks": {
+    "supplementPublishEditAndQueueSync": {
+      "ok": true,
+      "targetBookA": "B00003821",
+      "publishedBookB": "B00010000",
+      "idempotentRetryMatched": true,
+      "joinedPosition": 3,
+      "thirdPartyEditBlocked403": true,
+      "leaveSyncedToWeb": true
+    }
+  },
+  "responsiveChecks": {
+    "publish-new_390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "publish-new_360": {
+      "overflowX": false,
+      "scrollWidth": 360,
+      "clientWidth": 360
+    },
+    "publish-new_430": {
+      "overflowX": false,
+      "scrollWidth": 430,
+      "clientWidth": 430
+    },
+    "publish-supplement_390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "edit-book_390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "edit-book_360": {
+      "overflowX": false,
+      "scrollWidth": 360,
+      "clientWidth": 360
+    },
+    "book-join-sheet_390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "book-block-sheet_390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "book-block-sheet_360": {
+      "overflowX": false,
+      "scrollWidth": 360,
+      "clientWidth": 360
+    }
+  },
+  "screenshots": [
+    "mp-publish-new-390.png",
+    "mp-publish-new-360.png",
+    "mp-publish-new-430.png",
+    "mp-publish-supplement-390.png",
+    "mp-edit-book-390.png",
+    "mp-edit-book-360.png",
+    "mp-book-join-sheet-390.png",
+    "mp-book-block-sheet-390.png",
+    "mp-book-block-sheet-360.png"
+  ]
+}

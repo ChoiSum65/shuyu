@@ -1,0 +1,152 @@
+.publish-body {
+  padding: 24rpx 30rpx;
+}
+
+.photo-grid {
+  display: flex;
+  gap: 18rpx;
+  margin-bottom: 16rpx;
+}
+
+.photo-slot, .photo-add {
+  width: calc((100% - 36rpx) / 3);
+  height: 240rpx;
+  border-radius: 22rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.photo-img {
+  width: 100%;
+  height: 100%;
+}
+
+.photo-remove {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.88);
+  color: var(--mp-ink);
+  font-size: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-cover-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52rpx;
+  background-color: rgba(24, 56, 42, 0.72);
+  color: #ffffff;
+  font-size: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-add {
+  background-color: var(--mp-mist);
+  border: 2rpx dashed #97b9a6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--mp-pine);
+  gap: 8rpx;
+}
+
+.photo-add-plus {
+  font-size: 46rpx;
+}
+
+.photo-add-count {
+  font-size: 22rpx;
+}
+
+.field-textarea {
+  width: 100%;
+  min-height: 170rpx;
+  background-color: #f5f6f1;
+  border: 2rpx solid #e6ebe4;
+  border-radius: 22rpx;
+  padding: 20rpx 24rpx;
+  font-size: 28rpx;
+}
+
+.char-count {
+  font-size: 23rpx;
+  font-family: var(--mp-sans);
+  font-weight: 400;
+  color: var(--mp-muted);
+}
+
+.edit-cover-hint {
+  display: block;
+  font-size: 21rpx;
+  color: #6b8075;
+  margin-top: 6rpx;
+}
+
+.locked-panel {
+  background-color: #f9faf6;
+}
+
+.locked-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 10rpx 0;
+  border-bottom: 1rpx solid var(--mp-line);
+  font-size: 25rpx;
+}
+
+.locked-row:last-of-type {
+  border-bottom: none;
+  margin-bottom: 10rpx;
+}
+
+.locked-key {
+  color: var(--mp-muted);
+  flex-shrink: 0;
+}
+
+.locked-val {
+  color: var(--mp-ink);
+  text-align: right;
+}
+
+.photo-mask {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(24, 56, 42, 0.62);
+  color: #ffffff;
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-mask-fail {
+  background-color: rgba(156, 72, 52, 0.82);
+}
+
+.photo-add-disabled {
+  opacity: 0.5;
+}
+
+.input-err {
+  border-color: #c2513d !important;
+  background-color: #fff8f6 !important;
+}
+
+.submit-err {
+  display: block;
+  margin-top: 14rpx;
+}

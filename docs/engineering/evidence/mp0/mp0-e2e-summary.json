@@ -1,0 +1,117 @@
+{
+  "executedAt": "2026-12-21T08:17:45.747Z",
+  "schema": "test_mp_e2e_e274d59e13b2",
+  "checks": {
+    "mp0A_publicRead": {
+      "ok": true,
+      "liveBooks": 3,
+      "cities": 9
+    },
+    "mp02_existingAccountBinding": {
+      "ok": true,
+      "publicId": "r_45edb8ec6b6949218ed7a5fe9295ac49",
+      "simulatedWechat": true
+    },
+    "mp03_publishAndEdit": {
+      "ok": true,
+      "bookNo1": "B00010000",
+      "bookNo2": "B00010001",
+      "idempotentVerified": true
+    },
+    "mp04_biDirectionalHandoff": {
+      "ok": true,
+      "bookNo": "B00010000",
+      "forwardCycleId": "cy_bea0251a-0e0a-4fa4-92d6-4a1096bc83a4",
+      "forwardLegId": "ffb63154-a865-494e-86af-6c6a800ee7c6",
+      "reverseCycleId": "cy_abdaa7d6-3c29-4b31-acdc-512a80ad5fd0",
+      "reverseLegId": "63e00379-b0ba-467d-af2d-cef04601f93b",
+      "thirdPartyBlocked403": true,
+      "staleRevisionBlocked409": true,
+      "alphaCredits": 1,
+      "betaCredits": 0,
+      "betaUsedAfterRelay": 0
+    }
+  },
+  "canvasPerformance": {
+    "frameStats": {
+      "samples": 35,
+      "p50Ms": 16.7,
+      "p95Ms": 16.8,
+      "avgMs": 16.67
+    },
+    "hitsCount": 5,
+    "singleCityHits": 5,
+    "returnRouteHits": 3,
+    "memoryUsedBytes": 2281719
+  },
+  "responsiveChecks": {
+    "home_360": {
+      "overflowX": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "perf": {
+        "frameStats": {
+          "samples": 35,
+          "p50Ms": 16.7,
+          "p95Ms": 33.4,
+          "avgMs": 18.1
+        },
+        "hitsCount": 5,
+        "singleCityHits": 5,
+        "returnRouteHits": 2,
+        "memoryUsedBytes": 2904976
+      }
+    },
+    "home_390": {
+      "overflowX": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "perf": {
+        "frameStats": {
+          "samples": 35,
+          "p50Ms": 16.7,
+          "p95Ms": 16.8,
+          "avgMs": 16.67
+        },
+        "hitsCount": 5,
+        "singleCityHits": 5,
+        "returnRouteHits": 3,
+        "memoryUsedBytes": 2281719
+      }
+    },
+    "home_430": {
+      "overflowX": false,
+      "scrollWidth": 430,
+      "clientWidth": 430,
+      "perf": {
+        "frameStats": {
+          "samples": 35,
+          "p50Ms": 16.7,
+          "p95Ms": 16.9,
+          "avgMs": 16.67
+        },
+        "hitsCount": 5,
+        "singleCityHits": 5,
+        "returnRouteHits": 3,
+        "memoryUsedBytes": 2541805
+      }
+    },
+    "book_390": {
+      "overflowX": false
+    },
+    "publish_390": {
+      "overflowX": false
+    },
+    "handoff_390": {
+      "overflowX": false
+    }
+  },
+  "screenshots": [
+    "mp-home-360.png",
+    "mp-home-390.png",
+    "mp-home-430.png",
+    "mp-book-390.png",
+    "mp-publish-390.png",
+    "mp-handoff-390.png"
+  ]
+}

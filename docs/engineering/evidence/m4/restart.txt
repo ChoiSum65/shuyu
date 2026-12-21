@@ -1,0 +1,9 @@
+Isolated M4 schema. No Web server was running at API startup.
+Before restart, set the pending delivery 371 h in the past.
+UPDATE 1
+After restart, match unique delivery, auto confirmation at first delivery + 360 h, cycle end, station and +1 credit.
+ overdue_before_restart | confirmed_once 
+------------------------+----------------
+                      1 |              1
+(1 row)
+

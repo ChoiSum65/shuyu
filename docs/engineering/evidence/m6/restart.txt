@@ -1,0 +1,7 @@
+   public_id   | outcome  | exact_deadline | selected | invitation_open | messages 
+---------------+----------+----------------+----------+-----------------+----------
+ verify_head   | retained | t              | f        | t               |        0
+ verify_chosen | retained | t              | t        | t               |        0
+ verify_third  | GRACE    | t              | f        | t               |        0
+(3 rows)
+

@@ -1,0 +1,119 @@
+<view class="subpage-bg reader-page">
+  <shuyu-nav mode="sub" title="读者主页" backLabel="返回" />
+
+  <block wx:if="{{notFound}}">
+    <empty-state
+      title="找不到这位读者"
+      desc="该读者标识不存在或链接无效，回书库看看正在流转的书吧。"
+      actionText="去逛书库"
+      bind:action="onGoLibrary"
+    />
+  </block>
+
+  <block wx:elif="{{loadError}}">
+    <empty-state
+      title="暂时无法加载读者主页"
+      desc="请检查网络连接后再试。"
+      actionText="重新加载"
+      bind:action="onRetry"
+    />
+  </block>
+
+  <block wx:elif="{{!loading}}">
+    <view class="reader-body">
+      <view wx:if="{{isSelfExternal}}" class="self-tip-row">
+        <text class="self-tip-text">当前正在以公开视角浏览你的主页</text>
+        <view class="btn-link" bindtap="onGoMyHome">我的主页 ›</view>
+      </view>
+
+      <!-- 公开资料卡片（严禁包含邮箱、地址、待办、资格与编辑入口） -->
+      <view class="profile-hero">
+        <view class="identity-row">
+          <reader-avatar avatar="{{readerAvatar}}" size="{{112}}" />
+          <view class="identity-copy">
+            <text class="identity-name serif">{{readerName}}</text>
+            <text wx:if="{{readerBio}}" class="identity-bio">{{readerBio}}</text>
+          </view>
+        </view>
+        <view class="counters-row">
+          <view class="counter-cell"><text class="counter-num">{{sent}}</text><text>放出书籍</text></view>
+          <view class="counter-cell"><text class="counter-num">{{received}}</text><text>接过书籍</text></view>
+          <view class="counter-cell"><text class="counter-num">{{places}}</text><text>途经城市</text></view>
+        </view>
+      </view>
+
+      <!-- 公开漂流足迹（V19 / V20） -->
+      <view class="panel">
+        <text class="panel-title">漂流足迹</text>
+        <view class="foot-tabs">
+          <view
+            wx:for="{{tabs}}"
+            wx:key="key"
+            class="foot-tab {{activeTab === item.key ? 'foot-tab-active' : ''}}"
+            data-tab="{{item.key}}"
+            bindtap="onSelectTab"
+          >
+            {{item.label}}
+          </view>
+        </view>
+
+        <block wx:if="{{entries.length}}">
+          <view
+            wx:for="{{entries}}"
+            wx:key="key"
+            class="foot-entry"
+            data-book-no="{{item.bookNo}}"
+            bindtap="onOpenBook"
+          >
+            <view class="foot-event-head">
+              <text class="foot-event-kind">{{item.eventLabel}}</text>
+              <text class="foot-event-meta">{{item.city}} · {{item.dayText}}</text>
+            </view>
+            <view class="foot-book-row">
+              <book-cover
+                title="{{item.title}}"
+                author="{{item.author}}"
+                coverKey="{{item.coverKey}}"
+                photoId="{{item.photoId}}"
+                widthRpx="{{92}}"
+              />
+              <view class="foot-book-copy">
+                <view class="foot-title-line">
+                  <text class="foot-book-title serif">{{item.title}}</text>
+                  <text class="mode-tag {{item.isLoan ? 'mode-tag-loan' : ''}}">{{item.modeLabel}}</text>
+                </view>
+                <text class="foot-book-author">{{item.author}}</text>
+                <text wx:if="{{item.note}}" class="foot-book-note">{{item.note}}</text>
+                <text class="foot-book-where">{{item.statusText}} · 现居 {{item.currentCity}} · {{item.trips}} 次接力</text>
+              </view>
+            </view>
+          </view>
+        </block>
+
+        <view wx:else class="foot-empty">
+          <text class="foot-empty-title">{{emptyTitle}}</text>
+          <view class="btn-link" bindtap="onEmptyAction">{{emptyAction}} ›</view>
+        </view>
+      </view>
+
+      <!-- 读过同一本书（最多 6 位，无结果隐藏） -->
+      <view wx:if="{{peers.length}}" class="panel">
+        <text class="panel-title">读过同一本书</text>
+        <view
+          wx:for="{{peers}}"
+          wx:key="publicId"
+          class="peer-row"
+          data-public-id="{{item.publicId}}"
+          bindtap="onOpenPeer"
+        >
+          <reader-avatar avatar="{{item.avatar}}" size="{{68}}" />
+          <view class="peer-copy">
+            <text class="peer-name">{{item.name}}</text>
+            <text class="peer-book">《{{item.title}}》</text>
+          </view>
+          <text class="peer-arrow">›</text>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

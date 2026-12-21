@@ -1,0 +1,22 @@
+2026-12-19 / Windows / JDK 21 / PostgreSQL 17 / Node 24 / Chrome
+Tests  4 passed (4)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+ok  1 tests\e2e\m0.spec.ts:21:1 › 公开 SSR 源码和单册边界 (94ms)
+ok  2 tests\e2e\m0.spec.ts:38:3 › 单册权限 GUEST (985ms)
+ok  3 tests\e2e\m0.spec.ts:38:3 › 单册权限 HOLDER (698ms)
+ok  4 tests\e2e\m0.spec.ts:38:3 › 单册权限 INVITEE (585ms)
+ok  5 tests\e2e\m0.spec.ts:38:3 › 单册权限 QUEUED (579ms)
+ok  6 tests\e2e\m0.spec.ts:55:3 › 航行、切书与单城 desktop (15.6s)
+ok  7 tests\e2e\m0.spec.ts:55:3 › 航行、切书与单城 mobile (15.5s)
+ok  8 tests\e2e\m0.spec.ts:103:1 › 空候选和失效候选回退 (582ms)
+ok  9 tests\e2e\m1.spec.ts:22:1 › M1 两账号的地址权限、字段校验、会话与 CSRF (516ms)
+ok 10 tests\e2e\m1.spec.ts:63:1 › M1 注册、协议、资料、访客预览、地址与换号 (6.8s)
+ok 11 tests\e2e\m1.spec.ts:151:1 › M1 登录迟到结果、身份轮换和跨标签页退出 (1.1s)
+ok 12 tests\e2e\m1.spec.ts:186:1 › M1 手机注册收藏、公开足迹与导航 (3.6s)
+ok 13 tests\e2e\m1.spec.ts:233:1 › M1 访客指南、跳转来源、想读注册与不自动排队 (1.9s)
+ok 14 tests\e2e\m1.spec.ts:261:1 › M1 V22 地址保存并使用、编辑取消、选择不改默认、不提交邀请 (3.3s)
+ok 15 tests\e2e\m1.spec.ts:297:1 › M1 未读显示上限、窄屏红点和访客取消回来源 (935ms)
+ok 16 tests\e2e\m1.spec.ts:318:1 › M1 编辑已保存地址，地区失败时禁止提交并可重试 (961ms)
+ok 17 tests\e2e\m1.spec.ts:340:1 › M1 公开读者空白、无效编号及地区完整度 (140ms)
+17 passed (56.0s)

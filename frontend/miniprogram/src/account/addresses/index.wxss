@@ -1,0 +1,88 @@
+.addr-body {
+  padding: 20rpx 30rpx 28rpx;
+}
+
+.addr-book-summary {
+  display: block;
+  font-size: 25rpx;
+  color: #546d60;
+  margin: 4rpx 6rpx 20rpx;
+}
+
+.addr-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.addr-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.addr-head {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.addr-name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--mp-ink);
+}
+
+.addr-phone {
+  font-size: 28rpx;
+  color: var(--mp-ink);
+}
+
+.primary-pill {
+  padding: 2rpx 12rpx;
+  border-radius: 10rpx;
+  background-color: #e4f1e8;
+  color: var(--mp-pine);
+  font-size: 21rpx;
+  font-weight: 600;
+}
+
+.addr-detail {
+  display: block;
+  font-size: 27rpx;
+  color: #536c60;
+  line-height: 1.7;
+  margin-top: 12rpx;
+  word-break: break-all;
+}
+
+.addr-check {
+  font-size: 36rpx;
+  color: var(--mp-pine);
+  font-weight: 700;
+}
+
+.addr-foot {
+  display: flex;
+  align-items: center;
+  gap: 32rpx;
+  margin-top: 22rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx solid var(--mp-line);
+}
+
+.addr-default {
+  margin-right: auto;
+  font-size: 24rpx;
+  color: var(--mp-pine);
+  font-weight: 600;
+}
+
+.addr-foot .btn-link:first-child {
+  margin-right: auto;
+}
+
+.addr-del {
+  color: #90513e;
+}

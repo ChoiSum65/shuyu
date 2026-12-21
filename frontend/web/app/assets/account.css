@@ -1,0 +1,38 @@
+.account-menu{position:relative;display:flex}
+#float{right:0;top:calc(100% + 12px)}
+#float .profile .avatar{width:36px;height:36px}
+.ellipsis{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+footer a,.policy h3,.rp-peers .rp-link,.cta{display:flex;align-items:center;gap:6px}
+footer{margin-top:64px}
+.policy{max-height:55dvh;overflow:auto;line-height:1.9;color:#506259;font-size:14px;padding-right:8px}
+.policy h3{margin:19px 0 6px;font-size:16px;color:var(--deep);gap:10px}
+.policy h3:first-child{margin-top:0}
+.policy p+p{margin-top:10px}
+.notice{position:fixed;bottom:9vh;left:50%;transform:translateX(-50%);background:#203e35;color:white;box-shadow:var(--shade);border-radius:25px;padding:11px 22px;z-index:20;font-size:14px;max-width:90%;width:max-content}
+.rp-book .stage{background:#edf1ec;display:grid;place-items:center}
+.rp-book .cover{transition:transform .2s}
+.rp-description em{font:12px/1.5 sans-serif;color:var(--pine);background:#eff6f0;padding:3px 7px;border-radius:5px;white-space:nowrap}
+.rp-nav{height:auto}
+.rp-page,.ab-page,.hub{min-height:65vh}
+.hub{padding:40px 0}
+.hub>h1,.hub>h2{margin-bottom:22px}
+.hub>p,.hub>div>p{color:var(--muted);margin:16px 0}
+
+
+
+
+.hub .cta,.legacy .cta{margin-top:16px;gap:12px;flex-wrap:wrap}
+.hub .cta{margin-bottom:25px}
+.pill{display:inline-flex;justify-content:center;align-items:center}
+a.solid:hover,button.solid:hover{color:white}
+.au-resume .cover{width:45px}
+@media(max-width:1120px){.ac-mail{display:none}.ac-dot{display:block}}
+@media(max-width:1060px){.head nav .nav-guide{display:none}}
+@media(max-width:940px){.head .searchbox{display:none}.head.searching .searchbox{display:flex;position:absolute;z-index:1;inset:0;background:white;height:100%;width:100%;padding:0 18px;box-shadow:none;border-radius:0;border:0}.mob-search,.cancel-search{display:flex}}
+@media(max-width:550px){.head nav,.head{gap:12px}.head-tools{gap:10px}.head .user .icon{display:none}.head nav{font-size:13px}.head .brand{font-size:19px;gap:3px}.logo{width:30px}}
+@media(max-width:389px){.head nav,.head,.head-tools{gap:8px}.head .brand{font-size:17px}.head .logo{width:24px}.head .user .avatar,.head .publish{width:26px;height:26px}.head .mob-search .icon{width:17px}}
+@media(max-width:345px){.head .logo{display:none}.head nav{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.text-link{display:inline-flex;gap:6px}
+.rp-limits button{display:block;width:50%;border-radius:0;border-left:1px solid #d1e2d8;text-align:center;font:inherit;height:auto;line-height:1.4}

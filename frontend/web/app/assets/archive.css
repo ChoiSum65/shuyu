@@ -1,0 +1,73 @@
+.avatar.mx-anon{background:#e8ece8;color:#809189;display:inline-grid;place-items:center}
+.mx-anon svg{width:63%;height:63%;stroke-width:1.65}
+.status.kept{color:#936019;--dot:#d79c40}
+.status.retired{color:#616c69;--dot:#8b9993}
+.mx-controls,.mx-controls button,.mx-charge,.mx-erase,.mx-dialog label,.mx-reason{display:flex;align-items:center}
+.mx-controls{border-top:1px solid var(--line);margin-top:18px;padding-top:13px;gap:9px;flex-wrap:wrap;font-size:14px;color:#52655d}
+.mx-controls button,.mx-erase{gap:6px;min-height:30px}
+.mx-controls small{display:block;flex-basis:100%;font-size:12px;line-height:1.6;color:var(--muted);margin-top:-3px}
+.mx-charge{color:#905719;background:#fbf2df}
+.mx-retire{margin-left:auto}
+.mx-controls .mx-retire:only-child,.mx-private{justify-content:center;margin-inline:auto;width:100%}
+.mx-controls .mx-count{gap:4px;font-size:12px;color:#65756c}
+.mx-count:hover{color:var(--pine)}
+.mx-erase{color:#687871;font-size:13px}
+.mx-erase:hover,.mx-retire:hover{color:#ad472c}
+.rp-event .mx-erase{font-size:12px;gap:4px}
+.mx-closed .mx-reason{gap:10px;border-radius:12px;background:#f3f5f2;color:#54645e;padding:15px 16px;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.mx-reason b{font-size:13px;font-weight:600}
+.mx-closed:not(.is-kept) .mx-reason{align-items:flex-start}
+.mx-closed:not(.is-kept) .mx-reason svg{margin-top:2px}
+.mx-closed.is-kept .mx-reason{background:#fcf5e7;color:#825523}
+.mx-closed.is-kept .mx-reason svg{fill:#f5deae}
+.mx-closed .holder{padding-block:24px}
+.mx-closed .mx-controls{margin-top:15px;padding-top:12px}
+.mx-balance.mx-short,.mx-warning{color:#ad412c;background:#fdf0e9}
+.mx-dialog{width:480px}
+.mx-dialog .confirm-book{padding:15px 18px;gap:18px;margin:0 0 15px}
+.mx-dialog .confirm-book .cover{height:77px}
+.mx-dialog .confirm-book>div{min-width:0;overflow-wrap:anywhere}
+.mx-dialog .confirm-book h3{font-size:17px;font-weight:620}
+.mx-dialog .confirm-book p{font-size:13px;color:#4b5a52;margin-top:4px}
+.mx-dialog .message{line-height:1.85;color:#46554d}
+.mx-dialog fieldset{padding:0;min-width:0;border:none;margin:17px 0 0}
+.mx-dialog legend{font-weight:600;padding:0;margin-bottom:6px;font-size:14px}
+.mx-dialog legend span{margin-left:10px;font-weight:400;color:#748078;font-size:12px}
+.mx-dialog label{gap:10px;font-size:14px;line-height:1.5;min-height:38px;cursor:pointer;padding:7px 10px 7px 6px;border-radius:8px}
+.mx-dialog label:hover,.mx-dialog label:has(input:checked){background:#f0f6f2;color:var(--pine)}
+.mx-dialog input{margin:0 2px;accent-color:var(--pine);width:16px;height:16px}
+.mx-dialog textarea{display:block;width:100%;padding:10px 13px;resize:vertical;border:1px solid #d9e1da;border-radius:9px;font-size:14px;margin:6px 0;outline:none}
+.mx-dialog textarea:focus{border-color:var(--pine)}
+.mx-error{color:#b84826;font-size:13px}
+.mx-charge,.mx-credit{border-radius:10px;gap:8px;padding:11px 14px;margin-top:16px;font-size:13px}
+.mx-charge b{margin-left:auto;white-space:nowrap}
+.mx-charge b{font-size:14px}
+.mx-charge .icon{fill:#f0d09a}
+.mx-caution,.mx-warning{font-size:13px;line-height:1.75;margin-top:10px}
+.mx-warning{border-radius:10px;padding:10px 13px}
+.mx-caution{color:#7d623a}
+.mx-dialog .modal-actions{margin-top:19px}
+.mx-erase-dialog .solid{background:#a63e2a}
+.mx-erase-dialog .solid:hover{background:#872f20}
+.mx-dialog .solid:disabled{background:#e3e9e5;color:#808d87;box-shadow:none;transform:none}
+@media(max-width:630px){
+ .mx-controls,.mx-closed .mx-controls{margin-top:13px;padding-top:11px}
+ .mx-closed .holder{padding-block:14px}
+ .mx-closed .mx-reason{padding:11px 12px;font-size:13px}
+ .mx-dialog{padding:21px}
+ .mx-dialog .confirm-book .cover{height:68px}
+ .mx-dialog .confirm-book{padding:12px 14px}
+ .mx-dialog .modal-head{margin-bottom:15px}
+ .mx-dialog .modal-actions{margin-top:16px}
+ .mx-dialog label{font-size:13px}
+ .mx-dialog fieldset{margin-top:12px}
+ .mx-charge{padding:10px}
+ .rp-event:has(.mx-erase){flex-wrap:wrap;row-gap:4px}
+}
+@media(max-width:410px){
+ .rp-event:has(.mx-erase){gap:5px;font-size:12px}
+ .rp-event:has(.mx-erase) time{font-size:11px}
+ .rp-event .mx-erase .icon{display:none}
+ .mx-dialog .modal-actions button{padding-inline:10px;font-size:14px}
+ .mx-charge{font-size:12px;gap:5px}
+}

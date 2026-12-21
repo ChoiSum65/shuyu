@@ -1,0 +1,11 @@
+{
+  "navigationStyle": "custom",
+  "disableScroll": false,
+  "usingComponents": {
+    "shuyu-nav": "/components/shuyu-nav/index",
+    "book-cover": "/components/book-cover/index",
+    "reader-avatar": "/components/reader-avatar/index",
+    "status-badge": "/components/status-badge/index",
+    "empty-state": "/components/empty-state/index"
+  }
+}

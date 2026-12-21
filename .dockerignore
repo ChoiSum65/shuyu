@@ -1,0 +1,2 @@
+# Source roots are never Docker build contexts. Use the checked release directory.
+**

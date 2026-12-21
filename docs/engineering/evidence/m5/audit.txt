@@ -1,0 +1,5 @@
+ completed_loans | matching_stations | single_borrower_segment | latest_city | no_credit 
+-----------------+-------------------+-------------------------+-------------+-----------
+               3 |                 3 |                       3 |           3 |         3
+(1 row)
+

@@ -1,0 +1,22 @@
+{
+  "name": "@shuyu/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev --host 127.0.0.1",
+    "build": "nuxt build",
+    "typecheck": "nuxt typecheck"
+  },
+  "dependencies": {
+    "nuxt": "4.7.1",
+    "vue": "^3.5.27",
+    "vue-router": "^5.0.2",
+    "@shuyu/contracts": "workspace:*",
+    "@shuyu/client-core": "workspace:*",
+    "@shuyu/design": "workspace:*"
+  },
+  "devDependencies": {
+    "vue-tsc": "^3.2.4",
+    "typescript": "5.9.3"
+  }
+}

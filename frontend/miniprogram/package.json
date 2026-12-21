@@ -1,0 +1,26 @@
+{
+  "name": "@shuyu/miniprogram",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "tokens": "node scripts/gen-tokens.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run tests",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "e2e": "node ../../tests/miniprogram/run-mp-e2e.mjs",
+    "e2e:mp1": "node ../../tests/miniprogram/run-mp1-e2e.mjs",
+    "e2e:mp2": "node ../../tests/miniprogram/run-mp2-e2e.mjs",
+    "e2e:mp3": "node ../../tests/miniprogram/run-mp3-e2e.mjs"
+  },
+  "dependencies": {
+    "@shuyu/client-core": "workspace:*",
+    "@shuyu/contracts": "workspace:*",
+    "@shuyu/design": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "miniprogram-api-typings": "5.3.2"
+  }
+}

@@ -1,0 +1,146 @@
+<view class="subpage-bg flow-detail-page">
+  <shuyu-nav mode="sub" title="{{isLoan ? '借阅详情' : '传递详情'}}" backLabel="返回" />
+
+  <view class="flow-body">
+    <block wx:if="{{forbiddenOrClosed}}">
+      <empty-state title="{{errorTitle}}" desc="{{errorDesc}}" actionText="查看图书" bind:action="goBackToBook" />
+    </block>
+
+    <block wx:elif="{{book && transfer}}">
+      <!-- 单册摘要卡 -->
+      <view class="copy-tile">
+        <book-cover title="{{book.title}}" author="{{book.author}}" coverKey="{{book.coverKey || ''}}" photoId="{{book.photos[0] || ''}}" widthRpx="{{96}}" />
+        <view class="copy-tile-info">
+          <view class="copy-tile-title-row">
+            <text class="copy-tile-title">{{book.title}}</text>
+            <text class="mode-tag {{isLoan ? 'mode-tag-loan' : ''}}">{{isLoan ? '借阅' : '漂流'}}</text>
+          </view>
+          <text class="copy-tile-meta">{{book.author}} · {{holderCity}}</text>
+          <text class="copy-tile-no">{{book.bookNo}}</text>
+        </view>
+      </view>
+
+      <!-- 进度节点条 -->
+      <view class="flight-bar">
+        <view
+          wx:for="{{steps}}"
+          wx:key="label"
+          class="flight-step {{item.here ? 'flight-here' : item.done ? 'flight-done' : ''}}"
+        >
+          <view class="flight-dot">{{item.num}}</view>
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+
+      <!-- 状态说明卡 -->
+      <view class="callout {{calloutWarn ? 'callout-warn' : ''}}">
+        <text class="callout-title">{{calloutTitle}}</text>
+        <text class="callout-body">{{calloutBody}}</text>
+      </view>
+
+      <!-- 受邀待回应：资格阻塞提示 + 选收件地址 -->
+      <block wx:if="{{transfer.phase === 'INVITED' && !transfer.sending}}">
+        <view wx:if="{{acceptBlockText}}" class="callout callout-warn">
+          <text class="callout-title">当前无法接受</text>
+          <text class="callout-body">{{acceptBlockText}}</text>
+          <view wx:if="{{acceptCanSupplement}}" class="btn-link" bindtap="onGoSupplementForAccept">先放一本书，返回此处复核 ›</view>
+        </view>
+
+        <view class="panel">
+          <text class="panel-title">我的收件地址</text>
+          <block wx:if="{{selectedAddress}}">
+            <text class="addr-strong">{{selectedAddress.name}}　{{selectedAddress.phone}}</text>
+            <text class="note-text">{{selectedAddress.province}} {{selectedAddress.city}} {{selectedAddress.district}} {{selectedAddress.detail}}</text>
+          </block>
+          <text wx:else class="note-text">还没有收件地址，请先添加。</text>
+          <view class="btn-link" bindtap="onChooseAddress">{{selectedAddress ? '更换地址 ›' : '选择或新增地址 ›'}}</view>
+        </view>
+        <text class="note-text">接受后寄出人可以看到本次收件资料，面交也要选择地址。{{isLoan ? '读完后请归还原主。' : '读完后请传给下一位。'}}</text>
+      </block>
+
+      <!-- 本程交付与快递信息 -->
+      <view wx:if="{{transfer.delivery && !privacyMasked}}" class="panel">
+        <text class="panel-title">本程交付</text>
+        <view class="tracking-row">
+          <text class="tracking-method">{{deliveryMethodText}}</text>
+          <text wx:if="{{deliveryTracking}}" class="tracking-no">{{deliveryTracking}}</text>
+        </view>
+        <text class="note-text">首次交付：{{deliveredAtText}}</text>
+        <text class="note-text">自动签收：{{autoAtText}}</text>
+      </view>
+
+      <!-- 本次去程收件快照（仅在有效窗口显示，返回前台先遮蔽再回读） -->
+      <view wx:if="{{outboundText && !privacyMasked}}" class="panel">
+        <text class="panel-title">本次收件信息</text>
+        <text class="addr-detail-text">{{outboundText}}</text>
+        <text class="note-text">确认时的地址快照，修改地址簿不影响本次交接。</text>
+      </view>
+
+      <!-- 借阅归还地址与改址版本逐条知悉 -->
+      <view wx:if="{{returnAddressText && !privacyMasked}}" class="panel">
+        <text class="panel-title">本次归还地址</text>
+        <text class="addr-detail-text">{{returnAddressText}}</text>
+        <view wx:if="{{transfer.owner}}" class="btn-link" bindtap="onStartChangeReturnAddr">修改归还地址 ›</view>
+        <block wx:if="{{transfer.changes.length}}">
+          <view wx:for="{{transfer.changes}}" wx:key="id" class="change-row">
+            <text class="note-text">{{item.reroute ? '寄出后改址（留意改派）' : '归还地址有变更'}} · {{item.unread ? '待知悉' : '已知悉'}}</text>
+            <view wx:if="{{item.unread}}" class="btn-link" data-id="{{item.id}}" bindtap="onAckChange">我已知悉</view>
+          </view>
+        </block>
+      </view>
+
+      <view class="parties-meta">
+        <text class="note-text">本程寄出人 {{transfer.sender.name}}　→　收书人 {{transfer.recipient.name}}</text>
+        <text class="note-text">交接编号：{{transfer.cycleId}}</text>
+        <view class="btn-link" bindtap="onRefresh">↻ 刷新进度</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="safe-bottom-spacer"></view>
+
+  <!-- 底部阶段专属操作栏 -->
+  <view wx:if="{{transfer && !forbiddenOrClosed}}" class="fixed-footer">
+    <!-- INVITED -->
+    <block wx:if="{{transfer.phase === 'INVITED'}}">
+      <block wx:if="{{!transfer.sending}}">
+        <button class="btn-secondary" disabled="{{submitting}}" bindtap="onDecline">放弃并退出排队</button>
+        <button class="btn-primary" disabled="{{submitting || !!acceptBlockText}}" bindtap="onAccept">确认接受</button>
+      </block>
+      <button wx:else class="btn-secondary" disabled="{{submitting}}" bindtap="onWithdraw">撤回邀请</button>
+    </block>
+
+    <!-- AWAITING_DISPATCH -->
+    <block wx:elif="{{transfer.phase === 'AWAITING_DISPATCH'}}">
+      <block wx:if="{{transfer.sending}}">
+        <button class="btn-secondary" disabled="{{submitting}}" bindtap="onWithdraw">撤回</button>
+        <button class="btn-primary" disabled="{{submitting}}" bindtap="onGoDispatch">填写寄出信息</button>
+      </block>
+      <block wx:elif="{{isOverdueDispatch}}">
+        <button class="btn-secondary" disabled="{{submitting}}" bindtap="onExitOverdue">退出本次传递</button>
+        <button wx:if="{{!transfer.waiting}}" class="btn-primary" disabled="{{submitting}}" bindtap="onKeepWaiting">继续等待</button>
+      </block>
+      <button wx:else class="btn-secondary" bindtap="goBackToBook">返回详情</button>
+    </block>
+
+    <!-- IN_TRANSIT / RETURN_IN_TRANSIT -->
+    <block wx:elif="{{transfer.phase === 'IN_TRANSIT' || transfer.phase === 'RETURN_IN_TRANSIT'}}">
+      <button wx:if="{{transfer.sending}}" class="btn-secondary" disabled="{{submitting}}" bindtap="onGoDispatch">更正交付信息</button>
+      <button wx:else class="btn-primary" disabled="{{submitting || !canManualConfirm}}" bindtap="onConfirmReceipt">
+        {{canManualConfirm ? (isReturning ? '确认收回' : '确认签收') : '暂不可签收'}}
+      </button>
+    </block>
+
+    <!-- ON_LOAN -->
+    <block wx:elif="{{transfer.phase === 'ON_LOAN'}}">
+      <button wx:if="{{!transfer.owner}}" class="btn-primary" disabled="{{submitting}}" bindtap="onStartReturn">发起归还</button>
+      <button wx:else class="btn-secondary" bindtap="goBackToBook">返回详情</button>
+    </block>
+
+    <!-- AWAITING_RETURN -->
+    <block wx:elif="{{transfer.phase === 'AWAITING_RETURN'}}">
+      <button wx:if="{{transfer.sending}}" class="btn-primary" disabled="{{submitting}}" bindtap="onGoDispatch">寄回图书</button>
+      <button wx:else class="btn-secondary" bindtap="goBackToBook">返回详情</button>
+    </block>
+  </view>
+</view>

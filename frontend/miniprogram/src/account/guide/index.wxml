@@ -1,0 +1,21 @@
+<view class="subpage-bg guide-page">
+  <shuyu-nav mode="sub" title="漂流指南" backLabel="返回" />
+
+  <view class="guide-body">
+    <view class="guide-hero">
+      <text class="guide-eyebrow">书屿 · 阅读公约</text>
+      <text class="guide-h1 serif">每一本书，都有下一站</text>
+      <text class="guide-sub">从放出第一本书开始，让闲置好书在不同城市和读者间继续流动。</text>
+    </view>
+
+    <view wx:for="{{sections}}" wx:key="title" class="panel">
+      <text class="panel-title">{{item.title}}</text>
+      <text class="note-text">{{item.body}}</text>
+    </view>
+  </view>
+
+  <view class="safe-bottom-spacer"></view>
+  <view class="fixed-footer">
+    <button class="btn-primary" bindtap="onGoLibrary">去逛书库</button>
+  </view>
+</view>

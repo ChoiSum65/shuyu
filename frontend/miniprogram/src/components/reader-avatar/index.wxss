@@ -1,0 +1,25 @@
+.ra-shell {
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: #dcebe2;
+  background-image: url("/assets/portraits.jpg");
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+  border: 2rpx solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4rpx 12rpx rgba(22, 56, 44, 0.08);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ra-anon {
+  background-image: none;
+  background-color: #e7ece8;
+  color: #6b7b73;
+  font-weight: 600;
+}
+
+.ra-anon-glyph {
+  line-height: 1;
+}

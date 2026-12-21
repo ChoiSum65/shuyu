@@ -1,0 +1,10 @@
+Isolated M5 integration database. API stopped, return deliveries aged to 371 h.
+UPDATE 2
+Restarted API without web traffic. Read-only counts of expired returns and rows matching all checks.
+Checks: automatic, confirmed_at = delivered_at + 360 h, RETURN event at confirmed_at, cycle closed at confirmed_at, holder = original sender, status LOAN_READY.
+ due_returns | correct 
+-------------+---------
+           2 |       2
+(1 row)
+
+

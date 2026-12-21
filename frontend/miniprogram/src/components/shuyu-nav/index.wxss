@@ -1,0 +1,128 @@
+.nav-wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  background-color: var(--mp-paper);
+  border-bottom: 1rpx solid rgba(35, 59, 44, 0.05);
+}
+
+.nav-transparent {
+  background-color: rgba(250, 249, 241, 0.92);
+  border-bottom: none;
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  padding-left: 34rpx;
+  position: relative;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.brand-mark {
+  width: 44rpx;
+  height: 36rpx;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.brand-leaf {
+  width: 20rpx;
+  height: 28rpx;
+  background-color: #106451;
+  border-radius: 20rpx 4rpx 20rpx 4rpx;
+}
+
+.brand-leaf-l {
+  transform: rotate(-22deg) translateX(2rpx);
+  background-color: #1b8168;
+}
+
+.brand-leaf-r {
+  transform: rotate(22deg) scaleX(-1) translateX(2rpx);
+}
+
+.brand-name {
+  font-size: 44rpx;
+  letter-spacing: 2rpx;
+  color: #0e5949;
+}
+
+.tab-title {
+  font-size: 44rpx;
+  color: var(--mp-ink);
+}
+
+.nav-icon-btn {
+  width: 68rpx;
+  height: 68rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 10rpx;
+  color: var(--mp-ink);
+}
+
+.search-glyph {
+  font-size: 40rpx;
+  line-height: 1;
+}
+
+.nav-publish {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4rpx;
+  color: var(--mp-pine);
+  font-size: 26rpx;
+  font-weight: 600;
+  height: 64rpx;
+  padding: 0 12rpx;
+}
+
+.plus-glyph {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4rpx;
+  height: 76rpx;
+  padding-right: 18rpx;
+  margin-left: -10rpx;
+  color: var(--mp-ink);
+  z-index: 2;
+}
+
+.back-arrow {
+  font-size: 48rpx;
+  line-height: 1;
+  margin-top: -4rpx;
+}
+
+.back-text {
+  font-size: 28rpx;
+}
+
+.center-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 32rpx;
+  color: var(--mp-ink);
+  max-width: 44vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

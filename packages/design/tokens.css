@@ -1,0 +1,10 @@
+:root {
+  --ink:#1c392f;
+  --pine:#116450;
+  --deep:#104c3f;
+  --quiet:#60766e;
+  --paper:#fcfcfa;
+  --line:#dfe6df;
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --shade:0 14px 45px #193d3314,0 3px 10px #193d3309;
+}
