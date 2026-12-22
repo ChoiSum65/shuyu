@@ -6,14 +6,74 @@ import java.net.http.*;
 import java.time.Duration;
 import java.util.*;
 import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 public interface BibliographyProvider {
     record Edition(String title,String author,String publisher,String year,String category,String coverKey) {}
+    record Match(Edition edition,String source) {}
     Optional<Edition> find(String isbn) throws Exception;
+    default Optional<Match> lookup(String isbn) throws Exception {
+        return find(isbn).map(e -> new Match(e, source()));
+    }
+    default String source() { return "EXTERNAL"; }
+}
+
+@Primary
+@Component
+class ChainedBibliography implements BibliographyProvider {
+    private static final Logger log = LoggerFactory.getLogger(ChainedBibliography.class);
+    private final TanshuBooks tanshu;
+    private final BibliographyProvider fallback;
+
+    @Autowired
+    ChainedBibliography(TanshuBooks tanshu, OpenLibrary fallback) {
+        this.tanshu = tanshu;
+        this.fallback = fallback;
+    }
+
+    ChainedBibliography(BibliographyProvider primary, BibliographyProvider fallback) {
+        this.tanshu = null;
+        this.fallback = fallback;
+        this.explicitPrimary = primary;
+    }
+
+    private BibliographyProvider explicitPrimary;
+
+    @Override
+    public Optional<Edition> find(String isbn) throws Exception {
+        return lookup(isbn).map(Match::edition);
+    }
+
+    @Override
+    public Optional<Match> lookup(String isbn) throws Exception {
+        Exception primaryError = null;
+        BibliographyProvider primary = explicitPrimary != null ? explicitPrimary : (tanshu != null && tanshu.isConfigured() ? tanshu : null);
+        if (primary != null) {
+            try {
+                var hit = primary.lookup(isbn);
+                if (hit.isPresent()) return hit;
+            } catch (Exception e) {
+                primaryError = e;
+                log.warn("Primary bibliography provider {} failed for ISBN {}: {}", primary.source(), isbn, e.getMessage());
+            }
+        }
+        try {
+            var hit = fallback.lookup(isbn);
+            if (hit.isPresent()) return hit;
+        } catch (Exception e) {
+            if (primaryError != null) e.addSuppressed(primaryError);
+            throw e;
+        }
+        if (primaryError != null) throw primaryError;
+        return Optional.empty();
+    }
 }
 
 @Component
@@ -23,6 +83,9 @@ class OpenLibrary implements BibliographyProvider {
     private final String contact;
     private long nextRequest;
     OpenLibrary(@Value("${shuyu.catalog.contact:}") String contact) {this.contact=contact;}
+
+    @Override
+    public String source() { return "OPEN_LIBRARY"; }
 
     public Optional<Edition> find(String isbn) throws Exception {
         synchronized(this) {

@@ -13,7 +13,8 @@ const failed=ref<string[]>([])
 const image=computed(()=>{
   const id=props.book.photos?.[0]||props.book.photo
   const remote=props.book.coverKey||''
-  return [id?'/api/v1/media/'+id+(props.large?'':'?thumb=true'):'',remote.startsWith('https://covers.openlibrary.org/')?remote:''].find(url=>url&&!failed.value.includes(url))
+  const remoteAllowed=/^https:\/\/(covers\.openlibrary\.org|static\d*\.(tanshuapi|showapi)\.com)\//.test(remote)
+  return [id?'/api/v1/media/'+id+(props.large?'':'?thumb=true'):'',remoteAllowed?remote:''].find(url=>url&&!failed.value.includes(url))
 })
 </script>
 <template>

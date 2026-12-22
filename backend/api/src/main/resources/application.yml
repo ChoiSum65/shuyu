@@ -6,6 +6,10 @@ server:
 spring:
   application:
     name: shuyu-api
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../../.env[.properties]
   servlet:
     multipart:
       max-file-size: 6MB
@@ -29,3 +33,8 @@ management:
   endpoint:
     health:
       show-details: never
+shuyu:
+  catalog:
+    tanshu:
+      key: ${SHUYU_CATALOG_TANSHU_KEY:}
+      url: ${SHUYU_CATALOG_TANSHU_URL:https://api.tanshuapi.com/api/isbn_base/v1/index}

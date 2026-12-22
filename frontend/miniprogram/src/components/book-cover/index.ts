@@ -49,7 +49,10 @@ Component({
         imageSrc = localUrl
       } else if (photoId) {
         imageSrc = mediaUrl(photoId, !large)
-      } else if (coverKey && coverKey.startsWith('https://covers.openlibrary.org/')) {
+      } else if (
+        coverKey &&
+        /^https:\/\/(covers\.openlibrary\.org|static\d*\.(tanshuapi|showapi)\.com)\//.test(coverKey)
+      ) {
         imageSrc = coverKey
       }
       this.setData({

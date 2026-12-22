@@ -51,12 +51,17 @@ class Editions {
                     if(!enabled)throw new IllegalStateException();
                     var sample=io.micrometer.core.instrument.Timer.start(meters);
                     boolean ok=false;
-                    try { cached=provider.find(code); ok=true; }
+                    Optional<BibliographyProvider.Match> matched;
+                    try { matched=provider.lookup(code); ok=true; }
                     finally { sample.stop(meters.timer("shuyu.catalog.lookup","result",ok?"success":"failure")); }
-                    cached.ifPresent(e->db.sql("""
-                        INSERT INTO edition(isbn13,title,author,publisher,published_year,category,cover_key,source)
-                        VALUES(?,?,?,?,?,?,?,'OPEN_LIBRARY') ON CONFLICT(isbn13) DO NOTHING
-                        """).params(code,e.title(),e.author(),e.publisher(),e.year(),e.category(),e.coverKey()).update());
+                    cached=matched.map(BibliographyProvider.Match::edition);
+                    matched.ifPresent(m->{
+                        var e=m.edition();
+                        db.sql("""
+                            INSERT INTO edition(isbn13,title,author,publisher,published_year,category,cover_key,source)
+                            VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(isbn13) DO NOTHING
+                            """).params(code,e.title(),e.author(),e.publisher(),e.year(),e.category(),e.coverKey(),m.source()).update();
+                    });
                 }
                 mine.complete(cached);
             } catch(Exception failure){mine.completeExceptionally(failure);}
