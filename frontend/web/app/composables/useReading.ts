@@ -1,5 +1,4 @@
 import {type Book,type Relations,type Context,received} from '@shuyu/client-core'
-export const categories=['文学','社科','艺术','生活','心理','科普']
 export function isLive(b:Book){return !['UNLISTED','TREASURED'].includes(b.publicStatus)}
 export function trips(b:Book){return received(b)+(b.mode==='DRIFT'?' 次漂流':' 次借阅')}
 export function tint(b:Book){

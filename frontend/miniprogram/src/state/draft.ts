@@ -59,7 +59,7 @@ export function createEmptyDraft(): PublishDraft {
     author: '',
     publisher: '',
     year: '',
-    category: '文学',
+    category: '',
     province: '',
     city: '',
     mode: 'DRIFT',
@@ -97,6 +97,7 @@ export function hasDraftContent(draft: PublishDraft = getOrCreateDraft()): boole
       draft.author.trim() ||
       draft.publisher.trim() ||
       draft.year.trim() ||
+      draft.category ||
       draft.province ||
       draft.city ||
       draft.conditionNote.trim() ||

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import {isbn13,type Lookup,type Draft,type Created,type Regions,type Book} from '@shuyu/client-core'
+import {BOOK_CATEGORIES,bookCategory,isbn13,type Lookup,type Draft,type Created,type Regions,type Book} from '@shuyu/client-core'
 const route=useRoute()
 const {api,toast,epoch}=useAccount()
 const {refreshRelations,source}=useReading()
 const savedDraft=useState('publishDraft',()=>({
-  data:{requestId:crypto.randomUUID() as string,isbn:'',title:'',author:'',publisher:'',year:'',category:'文学',
+  data:{requestId:crypto.randomUUID() as string,isbn:'',title:'',author:'',publisher:'',year:'',category:'',
     province:'',city:'',mode:'DRIFT',conditions:['无问题'],conditionNote:'',photos:[] as string[],note:''} satisfies Draft,
   auto:{} as Record<string,string>,cover:null as string|null,expanded:false,matched:''
 }))
@@ -40,7 +40,7 @@ function changed(name:string){
     invalidate()
     info.value=''
     if(draft.matched!==isbn13(d.isbn)){
-      for(const k of keys)if(draft.auto[k]!==undefined&&draft.auto[k]===d[k])d[k]=k==='category'?'文学':''
+      for(const k of keys)if(draft.auto[k]!==undefined&&draft.auto[k]===d[k])d[k]=''
       draft.auto={}
       draft.matched=''
       draft.cover=null
@@ -50,7 +50,8 @@ function changed(name:string){
 function fail(field:string,message:string){
   problem.value={field,message}
   const el=form.value?.elements.namedItem(field) as HTMLElement|null
-  el?.focus?.()
+  if(field==='category')form.value?.querySelector<HTMLInputElement>('input[name=category]')?.focus()
+  else el?.focus?.()
 }
 function checkNumber(){
   const code=isbn13(d.isbn)
@@ -70,8 +71,9 @@ async function lookup(){
     if(version!==revision)return
     if(!edition){info.value='没有找到这本书，核对书号或直接手动填写即可。';return}
     for(const k of keys)if(edition[k]){
-      d[k]=edition[k]
-      draft.auto[k]=edition[k]
+      if(k==='category'&&d.category&&!draft.auto.category)continue
+      d[k]=k==='category'?bookCategory(edition[k]):edition[k]
+      draft.auto[k]=d[k]
     }
     draft.cover=edition.coverKey
     draft.matched=code
@@ -100,6 +102,7 @@ async function publish(){
   if(!title.value)return fail('title','请填写书名')
   if(!d.author.trim())return fail('author','请填写作者')
   if(d.year&&!/^\d{4}$/.test(d.year)){draft.expanded=true;return fail('year','请输入四位出版年份')}
+  if(!bookCategory(d.category))return fail('category','请选择图书分类')
   if(!d.province)return fail('province','请选择所在省份')
   if(!d.city)return fail('city','请选择所在城市')
   const version=epoch.value
@@ -147,8 +150,17 @@ async function publish(){
         </div>
         <button class="edition-toggle text-link" type="button" :aria-expanded="draft.expanded" @click="draft.expanded=!draft.expanded">{{draft.expanded?'收起':'补充'}}出版信息<Glyph :name="draft.expanded?'up':'down'" :size="14"/></button>
         <div v-show="draft.expanded" class="pub-pair pub-edition"><label>出版社<input v-model="d.publisher" name="publisher" type="text" placeholder="输入出版社名称"/></label><label>出版年份<input v-model="d.year" name="year" type="text" placeholder="输入四位年份" inputmode="numeric"/></label></div>
+        <fieldset class="pub-cats">
+          <legend>图书分类<small v-if="draft.auto.category">已根据 ISBN 推荐，可修改</small><small v-else>单选</small></legend>
+          <div>
+            <label v-for="name in BOOK_CATEGORIES" :key="name">
+              <input v-model="d.category" type="radio" name="category" :value="name" required/>
+              <span>{{name}}</span>
+            </label>
+          </div>
+          <p v-if="problem.field==='category'" role="alert" class="book-error">{{problem.message}}</p>
+        </fieldset>
         <div class="pub-region">
-          <label>图书分类<span class="pub-select"><select v-model="d.category" name="category"><option v-for="v in categories" :key="v">{{v}}</option></select><Glyph name="down" :size="17"/></span></label>
           <label>所在省份<span class="pub-select"><select v-model="d.province" name="province" @change="d.city=cities.length===1?cities[0]!:''"><option value="">选择省份</option><option v-for="v in provinces" :key="v">{{v}}</option></select><Glyph name="down" :size="17"/></span></label>
           <label>所在城市<span class="pub-select"><select v-model="d.city" name="city" :disabled="!cities.length"><option value="">{{d.province?'选择城市':'请先选择省份'}}</option><option v-for="v in cities" :key="v">{{v}}</option></select><Glyph name="down" :size="17"/></span></label>
         </div>
@@ -161,7 +173,7 @@ async function publish(){
         <label v-for="c in ['无问题','泛黄','磨损','书写痕迹','其他']" :key="c"><input type="checkbox" name="condition" :checked="d.conditions.includes(c)" @change="condition(c)"/><span><Glyph name="check" :size="15"/>{{c}}</span></label>
       </div><input v-if="d.conditions.includes('其他')" v-model="d.conditionNote" name="conditionNote" type="text" aria-label="其他书况" placeholder="简单描述其他书况（选填）"/></fieldset>
       <label class="pub-note">放书寄语 <small>选填</small><textarea v-model="d.note" name="note" rows="3" placeholder="想对下一位读者说些什么？"/><span class="pub-count">{{Array.from(d.note.trim()).length}} / 500</span></label>
-      <p v-if="problem.message&&problem.field!=='isbn'" role="alert" class="book-error">{{problem.message}}</p>
+      <p v-if="problem.message&&!['isbn','category'].includes(problem.field)" role="alert" class="book-error">{{problem.message}}</p>
     </div>
     <PhotoField v-model="d.photos" v-model:working="uploading" :locked="saving" :title="title" :author="d.author" :cover-key="draft.cover"/>
     <div class="pub-actions"><button type="submit" class="pill solid" :disabled="saving||uploading||!area">{{saving?'上架中…':'确认上架'}}<Glyph name="arrow"/></button><button type="button" :disabled="saving" @click="leave(true)">取消</button></div>

@@ -1,5 +1,6 @@
 import {
   BOOK_CATEGORIES,
+  bookCategory,
   BOOK_CONDITIONS,
   MAX_BOOK_PHOTOS,
   codePointLength,
@@ -66,7 +67,7 @@ Page({
     publisher: '',
     year: '',
     showMorePub: false,
-    category: '文学',
+    category: '',
     coverKey: '',
     coverPreviewHint: '未上传时，自动生成封面',
     province: '',
@@ -133,7 +134,7 @@ Page({
       publisher: draft.publisher,
       year: draft.year,
       showMorePub: Boolean(draft.publisher || draft.year),
-      category: draft.category,
+      category: bookCategory(draft.category),
       coverKey: draft.coverKey,
       province: draft.province,
       city: draft.city,
@@ -257,7 +258,7 @@ Page({
         patch.coverKey = ''
         for (const k of ['title', 'author', 'publisher', 'year', 'category'] as const) {
           if (draft.autoFilled[k] !== undefined && this.data[k] === draft.autoFilled[k]) {
-            patch[k] = k === 'category' ? '文学' : ''
+            patch[k] = ''
           }
         }
         draft.matchedIsbn = ''
@@ -373,7 +374,7 @@ Page({
       const fillIfEmpty = (k: 'title' | 'author' | 'publisher' | 'year' | 'category', next: string) => {
         if (!next) return
         const current = this.data[k]
-        if (!current || (current === '文学' && k === 'category') || current === draft.autoFilled[k]) {
+        if (!current || current === draft.autoFilled[k]) {
           patch[k] = next
           autoFilled[k] = next
         }
@@ -382,7 +383,7 @@ Page({
       fillIfEmpty('author', ed.author || '')
       fillIfEmpty('publisher', ed.publisher || '')
       fillIfEmpty('year', ed.year || '')
-      fillIfEmpty('category', ed.category || '')
+      fillIfEmpty('category', bookCategory(ed.category || ''))
 
       const finalTitle = typeof patch.title === 'string' ? patch.title : this.data.title
       const finalAuthor = typeof patch.author === 'string' ? patch.author : this.data.author
@@ -410,7 +411,9 @@ Page({
   },
 
   onPickCategory(e: WechatMiniprogram.BaseEvent) {
-    const cat = String(e.currentTarget.dataset.cat || '文学')
+    const cat = bookCategory(String(e.currentTarget.dataset.cat || ''))
+    if (!cat) return
+    delete getOrCreateDraft().autoFilled.category
     this.interruptInFlightLookupIfNeeded()
     this.setData({
       category: cat,

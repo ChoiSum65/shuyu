@@ -102,6 +102,7 @@ test('M3 E01 访客注册、补放借阅书、取消再排、查看与退出',as
   await page.locator('dialog').getByText('放一本书',{exact:true}).click()
   await page.locator('[name=title]').fill('瓦尔登湖')
   await page.locator('[name=author]').fill('梭罗')
+  await page.getByRole('radio',{name:'文学',exact:true}).check()
   await page.locator('[name=province]').selectOption('北京市')
   await page.locator('input[value=LOAN]').check()
   await page.getByRole('button',{name:'确认上架'}).click()

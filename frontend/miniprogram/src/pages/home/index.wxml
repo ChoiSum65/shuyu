@@ -15,14 +15,15 @@
     <empty-state title="暂时无法连接" desc="{{loadError}}" actionText="重新加载" bind:action="onRetry" />
   </block>
 
-  <block wx:elif="{{isEmpty && !loading}}">
+  <view wx:elif="{{isEmpty && !loading}}" class="empty-harbor">
+    <image class="empty-sea" src="/assets/celadon.jpg" mode="aspectFill" aria-hidden="true" />
     <empty-state
       title="等待第一本书启航"
       desc="放一本书，让它遇见下一位读者。"
       actionText="放一本书"
       bind:action="onOpenPublishEmpty"
     />
-  </block>
+  </view>
 
   <block wx:else>
     <!-- 首屏标题与随风漂流 -->

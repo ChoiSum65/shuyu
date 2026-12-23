@@ -1,9 +1,12 @@
 import {
-  MAP_WORLD_HEIGHT,
-  MAP_WORLD_WIDTH,
+  drawCeladon,
+  type ChartContext,
+  type MapView,
   advance,
+  boatLegProgress,
   buildRouteLegs,
   cityCoordinate,
+  fitMap,
   cycle,
   sampleBoatPoint,
   type Book,
@@ -11,6 +14,7 @@ import {
 } from '@shuyu/client-core'
 
 export interface MapCamera {
+  overview?: boolean
   zoom: number
   panX: number
   panY: number
@@ -47,26 +51,12 @@ export function computeViewportTransform(
   focusCities: readonly string[],
   camera: MapCamera,
 ): ViewportTransform {
-  const coords = (focusCities.length ? focusCities : ['杭州']).map(c => cityCoordinate(c))
-  const xs = coords.map(p => p[0])
-  const ys = coords.map(p => p[1])
-  const minX = Math.min(...xs)
-  const maxX = Math.max(...xs)
-  const minY = Math.min(...ys)
-  const maxY = Math.max(...ys)
-  const cx = (minX + maxX) / 2
-  const cy = (minY + maxY) / 2
-  const spanX = Math.max(1, maxX - minX)
-  const spanY = Math.max(1, maxY - minY)
-
-  const baseScale =
-    focusCities.length <= 1 || (maxX - minX < 10 && maxY - minY < 10)
-      ? 0.56
-      : Math.max(0.22, Math.min(0.84, Math.min((width - 124) / spanX, (height - 86) / spanY)))
-
-  const scale = baseScale * clampZoom(camera.zoom)
-  const offsetX = width / 2 - 10 - cx * scale + camera.panX
-  const offsetY = height / 2 + 4 - cy * scale + camera.panY
+  const fit = camera.overview
+    ? fitMap([], width - 48, height - 12)
+    : fitMap(focusCities, width - 116, height - 98)
+  const scale = fit.scale * clampZoom(camera.zoom)
+  const offsetX = width / 2 - 16 - fit.cx * scale + camera.panX
+  const offsetY = height / 2 + 2 - fit.cy * scale + camera.panY
 
   return {
     scale,
@@ -180,37 +170,35 @@ export interface MapGradient {
   addColorStop(offset: number, color: string): void
 }
 
-export interface MapCanvasContext2D {
+export interface MapCanvasContext2D extends ChartContext {
   fillStyle: string | MapGradient
   strokeStyle: string | MapGradient
-  lineWidth: number
-  lineCap: string
-  lineJoin: string
   globalAlpha: number
   font: string
   textAlign: string
   textBaseline: string
   clearRect(x: number, y: number, w: number, h: number): void
-  fillRect(x: number, y: number, w: number, h: number): void
-  createLinearGradient(x0: number, y0: number, x1: number, y1: number): MapGradient
-  save(): void
-  restore(): void
-  beginPath(): void
-  closePath(): void
-  moveTo(x: number, y: number): void
-  lineTo(x: number, y: number): void
-  quadraticCurveTo(cpx: number, cpy: number, x: number, y: number): void
   arc(x: number, y: number, radius: number, startAngle: number, endAngle: number): void
   ellipse(x: number, y: number, rx: number, ry: number, rot: number, start: number, end: number): void
-  stroke(): void
-  fill(): void
   setLineDash(segments: number[]): void
   strokeText(text: string, x: number, y: number): void
   fillText(text: string, x: number, y: number): void
-  translate(x: number, y: number): void
   rotate(angle: number): void
   scale(x: number, y: number): void
   drawImage(image: unknown, dx: number, dy: number, dw: number, dh: number): void
+}
+
+// Keep a single screen-sized backing canvas. Never rebuild the coast on boat-only frames.
+export function createChartCache(canvas: unknown, surface: ChartContext) {
+  let previous: MapView | undefined
+  return (ctx: MapCanvasContext2D, width: number, height: number, view: MapView) => {
+    if (!previous || previous.scale !== view.scale ||
+        previous.offsetX !== view.offsetX || previous.offsetY !== view.offsetY) {
+      drawCeladon(surface, width, height, view)
+      previous = view
+    }
+    ctx.drawImage(canvas, 0, 0, width, height)
+  }
 }
 
 export interface DrawHarborMapInput {
@@ -218,12 +206,13 @@ export interface DrawHarborMapInput {
   width: number
   height: number
   book: Book
+  frameCities?: readonly string[]
   allCities: readonly string[]
   selectedTown: string
   selectedStation: number
   progress: number
   camera: MapCamera
-  terrainImage: unknown | null
+  drawChart?: ReturnType<typeof createChartCache>
   nowMs: number
   reducedMotion: boolean
 }
@@ -263,12 +252,10 @@ function drawPaperBoat(
   nowMs: number,
   reducedMotion: boolean,
 ): void {
-  const bobY = reducedMotion ? 0 : Math.sin(nowMs / 380) * 2.2
-  const tilt = reducedMotion ? 0 : Math.sin(nowMs / 460) * 0.055
   const ripple = reducedMotion ? 0.4 : (nowMs % 2000) / 2000
 
   ctx.save()
-  ctx.translate(x, y + bobY)
+  ctx.translate(x, y)
 
   // Soft water ripple under hull
   ctx.save()
@@ -280,7 +267,6 @@ function drawPaperBoat(
   ctx.stroke()
   ctx.restore()
 
-  ctx.rotate(tilt)
   ctx.scale(0.86, 0.86)
   ctx.translate(-23, -24)
 
@@ -383,43 +369,17 @@ export function drawHarborMap(input: DrawHarborMapInput): HitTarget[] {
     selectedStation,
     progress,
     camera,
-    terrainImage,
+    drawChart = drawCeladon,
     nowMs,
     reducedMotion,
   } = input
 
   ctx.clearRect(0, 0, width, height)
 
-  // Base warm paper sea tone
-  const bg = ctx.createLinearGradient(0, 0, 0, height)
-  bg.addColorStop(0, '#f8f6ec')
-  bg.addColorStop(0.55, '#eef1e6')
-  bg.addColorStop(1, '#e7eee7')
-  ctx.fillStyle = bg
-  ctx.fillRect(0, 0, width, height)
+  const focusCities = selectedTown ? [selectedTown] : (input.frameCities ?? book.stations.map(s => s.city))
+  const vp = computeViewportTransform(width, height, focusCities, camera)
 
-  const routeCities = selectedTown ? [selectedTown] : book.stations.map(s => s.city)
-  const vp = computeViewportTransform(width, height, routeCities, camera)
-
-  // Terrain relief image (or graceful geometric contour fallback if image not ready)
-  const bw = vp.scale * MAP_WORLD_WIDTH
-  const bh = vp.scale * MAP_WORLD_HEIGHT
-  if (terrainImage) {
-    ctx.save()
-    ctx.globalAlpha = 0.92
-    ctx.drawImage(terrainImage, vp.offsetX, vp.offsetY, bw, bh)
-    ctx.restore()
-  } else {
-    ctx.save()
-    ctx.strokeStyle = 'rgba(130, 162, 144, 0.2)'
-    ctx.lineWidth = 1
-    for (let r = 40; r < Math.max(width, height); r += 48) {
-      ctx.beginPath()
-      ctx.ellipse(width * 0.48, height * 0.52, r * 1.4, r * 0.85, -0.15, 0, Math.PI * 2)
-      ctx.stroke()
-    }
-    ctx.restore()
-  }
+  drawChart(ctx, width, height, vp)
 
   // Subtle top vignette blending into banner area
   const topFade = ctx.createLinearGradient(0, 0, 0, 44)
@@ -463,8 +423,7 @@ export function drawHarborMap(input: DrawHarborMapInput): HitTarget[] {
     ctx.stroke()
 
     // Traced progress curve
-    const totalProgress = selectedStation >= 0 ? 1 : Math.min(1, progress * 1.08)
-    const scaled = totalProgress * screenLegs.length
+    const scaled = selectedStation >= 0 ? screenLegs.length : boatLegProgress(screenLegs.length, progress)
     ctx.beginPath()
     for (let i = 0; i < screenLegs.length; i++) {
       const s = screenLegs[i]!
@@ -520,8 +479,10 @@ export function drawHarborMap(input: DrawHarborMapInput): HitTarget[] {
   }
 
   // Reserve station dot centers first
-  const routeEntries = Array.from(routePinMap.entries()).map(([city, stationIndex]) => {
-    const [wx, wy] = cityCoordinate(city)
+  const routeEntries = Array.from(routePinMap.entries()).flatMap(([city, stationIndex]) => {
+    const point = cityCoordinate(city)
+    if (!point) return []
+    const [wx, wy] = point
     const [x, y] = vp.toScreen(wx, wy)
     placed.push({ x, y, hw: 10, hh: 10 })
     return { city, stationIndex, x, y, hot: city === activeCity }
@@ -534,7 +495,9 @@ export function drawHarborMap(input: DrawHarborMapInput): HitTarget[] {
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
   for (const city of nearbyCities) {
-    const [wx, wy] = cityCoordinate(city)
+    const point = cityCoordinate(city)
+    if (!point) continue
+    const [wx, wy] = point
     const [x, y] = vp.toScreen(wx, wy)
     const tw = Math.max(24, city.length * 11)
     if (!fits(x + tw / 2, y, tw / 2 + 8, 10) || !clearOfRoute(x + tw / 2, y, tw / 2 + 6, 10)) continue
@@ -592,8 +555,12 @@ export function drawHarborMap(input: DrawHarborMapInput): HitTarget[] {
     const hh = hot ? 12 : 10
     const chosen =
       labelOffsets.find(([dx, dy]) => fits(x + dx, y + dy, hw, hh) && clearOfRoute(x + dx, y + dy, hw, hh)) ||
-      labelOffsets.find(([dx, dy]) => fits(x + dx, y + dy, hw, hh)) ||
-      labelOffsets[0]!
+      labelOffsets.find(([dx, dy]) => fits(x + dx, y + dy, hw, hh))
+    hitTargets.push({ kind: selectedTown ? 'city' : 'station', city, stationIndex, x, y, radius: 26 })
+    if (!chosen) {
+      ctx.restore()
+      continue
+    }
     const lx = x + chosen[0]
     const ly = y + chosen[1]
     placed.push({ x: lx, y: ly, hw: hw + 2, hh: hh + 2 })
@@ -618,19 +585,10 @@ export function drawHarborMap(input: DrawHarborMapInput): HitTarget[] {
       ctx.fillText(city, lx, ly)
     }
     ctx.restore()
-
-    hitTargets.push({
-      kind: selectedTown ? 'city' : 'station',
-      city,
-      stationIndex,
-      x,
-      y,
-      radius: 26,
-    })
   }
 
   // Draw animated paper boat when sailing (hide in town list or static focused station mode)
-  if (!selectedTown && selectedStation < 0 && legs.length > 0) {
+  if (!selectedTown && selectedStation < 0 && legs.length > 0 && routeEntries.length === routePinMap.size) {
     const sample = sampleBoatPoint(legs, progress)
     if (sample) {
       const [bx, by] = vp.toScreen(sample.x, sample.y)

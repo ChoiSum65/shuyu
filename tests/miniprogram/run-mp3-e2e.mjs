@@ -195,7 +195,7 @@ function startMp3HarnessServer(apiOrigin) {
     const isSup = screen === 'publish-supplement';
     const titleVal = isSup ? '冬牧场' : '';
     const authorVal = isSup ? '李娟' : '';
-    const cats = core.BOOK_CATEGORIES.map((c, i) => '<div class="choice-chip ' + (i === 0 ? 'choice-chosen' : '') + '">' + esc(c) + '</div>').join('');
+    const cats = core.BOOK_CATEGORIES.map(c => '<div class="choice-chip">' + esc(c) + '</div>').join('');
     const conds = core.BOOK_CONDITIONS.map((c, i) => '<div class="choice-chip ' + (i === 0 ? 'choice-chosen' : '') + '">' + esc(c) + '</div>').join('');
     root.innerHTML = '<div class="subpage-bg publish-page">' + renderNav('放一本书', isSup ? '书籍详情' : '书库') +
       '<div class="publish-body">' +
@@ -210,7 +210,7 @@ function startMp3HarnessServer(apiOrigin) {
       '<div class="isbn-actions"><div class="btn-link ' + (isSup ? '' : 'link-disabled') + '"><span>查询并填入</span></div>' + (isSup ? '<span class="isbn-status isbn-tone-ok">已填入书目信息，请核对后上架。</span>' : '') + '</div></div>' +
       '<div class="field-item"><span class="field-label">书名</span><input class="field-input" value="' + esc(titleVal) + '" placeholder="必填，直接输入书名"/></div>' +
       '<div class="field-item"><span class="field-label">作者</span><input class="field-input" value="' + esc(authorVal) + '" placeholder="必填，输入作者姓名"/></div>' +
-      '<span class="sub-label">分类</span><div class="choice-line">' + cats + '</div></div>' +
+      '<span class="sub-label">图书分类 · 单选</span><div class="choice-line category-grid">' + cats + '</div></div>' +
       '<div class="panel"><span class="panel-title">出发城市</span><div class="region-row"><div class="region-picker"><div class="picker-box">' + (isSup ? '浙江省' : '选择省份') + '</div></div><div class="region-picker"><div class="picker-box ' + (isSup ? '' : 'picker-disabled') + '">' + (isSup ? '杭州' : '请先选择省份') + '</div></div></div><span class="note-text">只公开到城市，不会展示收件地址。</span></div>' +
       '<div class="panel"><span class="panel-title">流转方式</span><div class="mode-cards"><div class="mode-card mode-card-chosen"><span class="mode-card-title">漂流</span><span class="mode-card-desc">读完传给下一位读者</span></div><div class="mode-card"><span class="mode-card-title">借阅</span><span class="mode-card-desc">读完后归还给我</span></div></div><span class="note-text">上架后不可更改流转方式。</span></div>' +
       '<div class="panel"><span class="panel-title">书况</span><div class="choice-line">' + conds + '</div><span class="note-text">可多选，「无问题」与其他选项互斥，不标注也可上架。</span></div>' +
@@ -411,6 +411,7 @@ async function run() {
     assert.ok(photo1.id && photo2.id)
 
     const draft = draftMod.getOrCreateDraft()
+    assert.equal(draft.category, '')
     const createdB = await publishSvc.publishBook({
       requestId: draft.requestId,
       isbn: '9780804429573',
@@ -418,7 +419,7 @@ async function run() {
       author: '李娟',
       publisher: '新星出版社',
       year: '2012',
-      category: '文学',
+      category: '其他',
       province: '浙江省',
       city: '杭州',
       mode: 'DRIFT',
@@ -434,7 +435,7 @@ async function run() {
       author: '李娟',
       publisher: '新星出版社',
       year: '2012',
-      category: '文学',
+      category: '其他',
       province: '浙江省',
       city: '杭州',
       mode: 'DRIFT',
@@ -444,6 +445,10 @@ async function run() {
       photos: [photo1.id],
     })
     assert.equal(createdB.bookNo, retryB.bookNo, 'Idempotent retry with same requestId must return identical bookNo')
+
+    assert.equal((await booksSvc.fetchBook(createdB.bookNo)).category, '其他')
+    const byCategory = await booksSvc.fetchBooks({ category: '其他', q: '冬牧场' })
+    assert.ok(byCategory.items.some(b => b.bookNo === createdB.bookNo))
 
     // Consume supplement intent -> recheck targetBookA -> now eligible -> join queue
     const consumedSup = intentMod.consumeSupplementIntent()

@@ -481,6 +481,7 @@ export interface components {
             /** @description 书目简介，与读者寄语分开展示 */
             synopsis?: string | null;
             coverKey: string | null;
+            /** @description 该册的展示分类，旧版名称按现行分类返回。 */
             category: string;
             isbn: string | null;
             publisher: string;
@@ -534,6 +535,7 @@ export interface components {
             author: string;
             publisher: string;
             year: string;
+            /** @description 单选分类：小说、文学、历史传记、人文社科、心理成长、艺术漫画、科普科技、经管职场、生活休闲、少儿绘本、学习教育、其他。兼容旧版分类名。 */
             category: string;
             province: string;
             city: string;

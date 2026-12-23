@@ -1105,7 +1105,7 @@ components:
         author: { type: string }
         publisher: { type: string }
         year: { type: string }
-        category: { type: string }
+        category: { type: string, description: "单选分类：小说、文学、历史传记、人文社科、心理成长、艺术漫画、科普科技、经管职场、生活休闲、少儿绘本、学习教育、其他。兼容旧版分类名。" }
         province: { type: string }
         city: { type: string }
         mode: { type: string }
@@ -1132,7 +1132,7 @@ components:
         author: { type: string }
         publisher: { type: string }
         year: { type: string }
-        category: { type: string }
+        category: { type: string, description: "书目建议分类；未识别时为空字符串，交由读者选择。" }
         coverKey: { type: [string, 'null'] }
     Lookup:
       type: object
@@ -1447,7 +1447,7 @@ components:
             authorCountry: { type: [string, 'null'], description: 书目中标注的作者国别 }
             synopsis: { type: [string, 'null'], description: 书目简介，与读者寄语分开展示 }
             coverKey: { type: [string, 'null'] }
-            category: { type: string }
+            category: { type: string, description: "该册的展示分类，旧版名称按现行分类返回。" }
             isbn: { type: [string, 'null'] }
             publisher: { type: string }
             year: { type: string }

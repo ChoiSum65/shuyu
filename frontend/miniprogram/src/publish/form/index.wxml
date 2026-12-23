@@ -113,8 +113,9 @@
         </view>
       </block>
 
-      <text class="sub-label">分类</text>
-      <view class="choice-line">
+      <text class="sub-label">图书分类 · 单选</text>
+      <text wx:if="{{errorField === 'category'}}" class="field-error">{{errorText}}</text>
+      <view class="choice-line category-grid">
         <view
           wx:for="{{categories}}"
           wx:key="*this"

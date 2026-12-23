@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {statusLabel,type BookPage,type Selection} from '@shuyu/client-core'
+import {bookCategory,statusLabel,type BookPage,type Selection} from '@shuyu/client-core'
 useHead({title:'书库 · 书屿'})
 const route=useRoute()
 const router=useRouter()
@@ -9,6 +9,7 @@ const sorts:Record<string,string>={NEWEST:'最新上架',UPDATED:'最近更新',
 const filters=computed<Record<string,string>>(()=>{
   const x:Record<string,string>={}
   for(const k of ['q','mode','status','city','category','sort','page'])if(typeof route.query[k]==='string')x[k]=String(route.query[k])
+  if(x.category)x.category=bookCategory(x.category)||x.category
   return x
 })
 const {data,error,refresh,status}=await useFetch<BookPage>('/api/v1/books',{query:filters,retry:0})
@@ -77,9 +78,7 @@ async function random(){
     <button class="pill" :disabled="!session" @click="random"><Glyph name="dice" :size="19"/>随机遇见一本</button>
   </div></section>
   <div class="toolbar">
-    <div class="categories" aria-label="图书分类">
-      <button v-for="k in ['',...categories]" :key="k" :aria-pressed="(filters.category||'')===k" @click="apply({category:k})">{{k||'全部'}}</button>
-    </div>
+    <LibraryCategories :value="filters.category||''" @select="apply({category:$event})"/>
     <div ref="panel" class="toolset">
       <button class="tool filter" :class="{on:tags.some(([k])=>k!=='category')}" @click="filter=true;sort=false"><Glyph name="filter" :size="17"/>筛选<b v-if="tags.some(([k])=>k!=='category')">{{tags.filter(([k])=>k!=='category').length}}</b></button>
       <button class="tool sort" :aria-expanded="sort" @click="sort=!sort">{{sorts[filters.sort||'NEWEST']}}<Glyph name="down" :size="14"/></button><i/>

@@ -63,7 +63,8 @@ class Editions {
                             """).params(code,e.title(),e.author(),e.publisher(),e.year(),e.category(),e.coverKey(),m.source()).update();
                     });
                 }
-                mine.complete(cached);
+                mine.complete(cached.map(e -> new Edition(e.title(),e.author(),e.publisher(),e.year(),
+                    BookCategories.canonical(e.category()),e.coverKey())));
             } catch(Exception failure){mine.completeExceptionally(failure);}
             finally{pending.remove(code,mine);}
         }

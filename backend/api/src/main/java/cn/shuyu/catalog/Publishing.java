@@ -37,7 +37,8 @@ public class Publishing {
         if(title.isBlank())throw invalid("title","请填写书名");
         if(clean(d.author).isEmpty())throw invalid("author","请填写作者");
         if(!clean(d.year).matches("([0-9]{4})?"))throw invalid("year","请输入四位出版年份");
-        if(!Set.of("文学","社科","艺术","生活","心理","科普").contains(clean(d.category)))throw invalid("category","请选择分类");
+        String category=BookCategories.canonical(clean(d.category));
+        if(!BookCategories.supported(category))throw invalid("category","请选择分类");
         if(clean(d.province).isBlank())throw invalid("province","请选择所在省份");
         if(!db.sql("SELECT EXISTS(SELECT FROM region WHERE province=? AND city=?)")
              .params(d.province,clean(d.city)).query(Boolean.class).single())throw invalid("city","请选择所在城市");
@@ -57,7 +58,7 @@ public class Publishing {
             VALUES (?,?,?,?,?,?,?,(SELECT id FROM edition WHERE isbn13=?),(SELECT cover_key FROM edition WHERE isbn13=?),
                 ?,?,?,?,?,?,?,?,now()) RETURNING id
             """).params(no,d.requestId,owner,owner,title,clean(d.author),isbn,isbn,isbn,clean(d.publisher),clean(d.year),
-                d.category,String.join(",",conditions),other,note,d.mode,d.mode+"_READY").query(Long.class).single();
+                category,String.join(",",conditions),other,note,d.mode,d.mode+"_READY").query(Long.class).single();
         db.sql("""
             INSERT INTO journey_event(copy_id,station,kind,city,visible_reader_id,occurred_at)
             VALUES(?,1,'PUBLISH',?,?,now())

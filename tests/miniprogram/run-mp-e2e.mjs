@@ -246,18 +246,21 @@ function startPreviewHarnessServer(apiOrigin) {
     const canvas = document.getElementById('harborCanvas');
     const ctx = canvas.getContext('2d');
     ctx.scale(2, 2);
-    const img = new Image();
-    img.src = '/mp-assets/relief.jpg';
-    await new Promise(r => { img.onload = r; img.onerror = r; });
+    const layer = document.createElement('canvas');
+    layer.width = canvas.width; layer.height = canvas.height;
+    const surface = layer.getContext('2d');
+    surface.scale(2, 2);
+    const drawChart = eng.createChartCache(layer, surface);
 
     // Run live Canvas 2D sailing animation frames via real compiled dist/pages/home/map-engine.js
     const ctrl = new eng.PlaybackController();
     let frameCount = 0;
     let bookCursor = 0;
+    const frameCities = core.storyCities(pool);
     const drawBook = (bookObj, prog, nowMs) => eng.drawHarborMap({
-      ctx, width: vw, height: mapH, book: bookObj, allCities: homeRes.stats.cities,
+      ctx, width: vw, height: mapH, book: bookObj, frameCities, allCities: homeRes.stats.cities,
       selectedTown: '', selectedStation: -1, progress: prog,
-      camera: { zoom: 1, panX: 0, panY: 0 }, terrainImage: img.complete ? img : null,
+      camera: { zoom: 1, panX: 0, panY: 0 }, drawChart,
       nowMs, reducedMotion: false,
     });
     const hits = await new Promise((resolve) => {

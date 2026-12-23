@@ -109,10 +109,7 @@ class OpenLibrary implements BibliographyProvider {
         var date=Pattern.compile("[0-9]{4}").matcher(row.path("publish_date").asString(""));
         String cover=row.path("cover").path("large").asString(row.path("cover").path("medium").asString(""));
         if(!cover.matches("https://covers\\.openlibrary\\.org/b/id/[0-9]+-[SML]\\.jpg"))cover=null;
-        String tags=row.path("subjects").toString().toLowerCase(Locale.ROOT);
-        String category=tags.matches(".*(psycholog|心理).*")?"心理":tags.matches(".*(sociolog|politic|history|社科).*")?"社科":
-            tags.matches(".*(painting|design|艺术).*")?"艺术":tags.matches(".*(cooking|lifestyle|生活).*")?"生活":
-            tags.matches(".*(science|physics|科普).*")?"科普":tags.matches(".*(fiction|poetry|literature|文学).*")?"文学":"";
+        String category=BookCategories.infer("",row.path("subjects").toString(),title,"");
         return Optional.of(new Edition(title,String.join("、",authors),row.path("publishers").path(0).path("name").asString(""),
             date.find()?date.group():"",category,cover));
     }

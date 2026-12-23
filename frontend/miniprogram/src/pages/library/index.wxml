@@ -34,20 +34,15 @@
 
   <!-- 分类条与筛选工具条 -->
   <view class="lib-sticky-bar">
-    <scroll-view scroll-x="{{true}}" class="cat-scroll">
-      <view class="cat-row">
-        <view
-          wx:for="{{categories}}"
-          wx:key="*this"
-          class="cat-pill {{category === item ? 'cat-active' : ''}}"
-          data-cat="{{item}}"
-          bindtap="onSelectCategory"
-        >
-          <text>{{item}}</text>
-        </view>
+    <view class="cat-bar {{categoriesOpen ? 'cat-expanded' : ''}}">
+      <view class="cat-pill {{category === '全部' ? 'cat-active' : ''}}" aria-role="button" data-cat="全部" bindtap="onSelectCategory"><text class="cat-text">全部</text></view>
+      <view class="cat-grid">
+        <view wx:for="{{categoriesOpen ? categories : shortcuts}}" wx:key="*this"
+          class="cat-pill {{category === item ? 'cat-active' : ''}}" aria-role="button"
+          data-cat="{{item}}" bindtap="onSelectCategory"><text class="cat-text">{{item}}</text></view>
       </view>
-    </scroll-view>
-
+      <view class="cat-more" aria-role="button" bindtap="onToggleCategories">{{categoriesOpen ? '收起 ▴' : '更多 ▾'}}</view>
+    </view>
     <view class="tools-row">
       <view class="tool-trigger {{activeFilterCount > 0 ? 'tool-selected' : ''}}" bindtap="onOpenFilter">
         <text>筛选</text>

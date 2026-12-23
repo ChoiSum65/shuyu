@@ -78,7 +78,7 @@ class TanshuBooks implements BibliographyProvider {
         var yearMatcher = YEAR.matcher(data.path("pubdate").asString(""));
         String year = yearMatcher.find() ? yearMatcher.group() : "";
         String cover = normalizeCover(data.path("img").asString(""));
-        String category = inferCategory(
+        String category = BookCategories.infer(
                 data.path("class").asString(""),
                 data.path("keyword").asString(""),
                 title,
@@ -108,26 +108,5 @@ class TanshuBooks implements BibliographyProvider {
             return "https://" + url.substring(7);
         }
         return url;
-    }
-
-    static String inferCategory(String clc, String keyword, String title, String summary) {
-        String code = clc == null ? "" : clc.strip().toUpperCase(Locale.ROOT);
-        if (!code.isEmpty()) {
-            if (code.startsWith("B84")) return "心理";
-            if (code.startsWith("I")) return "文学";
-            if (code.startsWith("J")) return "艺术";
-            if (code.startsWith("TS97") || code.startsWith("C913") || code.startsWith("K928")) return "生活";
-            char head = code.charAt(0);
-            if ("NOPQRSTUVX".indexOf(head) >= 0) return "科普";
-            if ("ABCDEFGHK".indexOf(head) >= 0) return "社科";
-        }
-        String text = (keyword + " " + title + " " + summary).toLowerCase(Locale.ROOT);
-        if (text.matches("(?s).*(psycholog|心理|情绪|认知|精神分析|疗愈).*")) return "心理";
-        if (text.matches("(?s).*(painting|design|艺术|设计|美学|绘画|摄影|建筑|音乐|电影|书法).*")) return "艺术";
-        if (text.matches("(?s).*(cooking|lifestyle|生活|美食|料理|烹饪|家居|旅行|游记|收纳|园艺|养生).*")) return "生活";
-        if (text.matches("(?s).*(science|physics|科普|科学|物理|化学|生物|天文|宇宙|数学|计算机|编程|算法|工程|技术).*")) return "科普";
-        if (text.matches("(?s).*(sociolog|politic|history|社科|社会|历史|经济|政治|法律|哲学|传记|管理|商业|金融|教育).*")) return "社科";
-        if (text.matches("(?s).*(fiction|poetry|literature|文学|小说|散文|诗歌|随笔|童话|戏剧).*")) return "文学";
-        return "";
     }
 }

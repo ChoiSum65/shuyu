@@ -1,5 +1,7 @@
 package cn.shuyu.discovery;
 
+import cn.shuyu.catalog.BookCategories;
+
 import java.time.*;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -32,7 +34,12 @@ class PublicCatalog {
         boolean fallback=status.equals("NO_QUEUE")&&!noQueue;
         var pieces=new ArrayList<String>();
         Map<String,Object> params=new HashMap<>();
-        for(String key:List.of("category","city","mode")){
+        String category=q.getOrDefault("category","").strip();
+        if(!category.isEmpty()&&!category.equals("ALL")){
+            params.put("category",BookCategories.storedNames(category));
+            pieces.add("b.category IN (:category)");
+        }
+        for(String key:List.of("city","mode")){
             String v=q.getOrDefault(key,"").strip();
             if(!v.isEmpty()&&!v.equals("ALL")){
                 params.put(key,v);
@@ -139,7 +146,7 @@ class PublicCatalog {
                 var no=r.getString("book_no");
                 if(!books.containsKey(no))books.put(no,new Book(no,r.getString("title"),r.getString("author"),
                     r.getString("mode"),r.getString("public_status"),r.getString("cover_key"),r.getString("note"),
-                    r.getInt("waiting"),new ArrayList<>(),r.getString("category"),r.getString("isbn"),r.getString("publisher"),
+                    r.getInt("waiting"),new ArrayList<>(),BookCategories.canonical(r.getString("category")),r.getString("isbn"),r.getString("publisher"),
                     r.getString("published_year"),split(r.getString("conditions")),r.getString("condition_note"),split(r.getString("photos")),
                     r.getTimestamp("published_at").toInstant(),r.getTimestamp("changed").toInstant(),r.getTimestamp("arrived_at").toInstant(),r.getInt("stay_days"),r.getString("exit_reason"),
                     r.getBoolean("active")?null:r.getTimestamp("exit_time")==null?r.getTimestamp("changed").toInstant():r.getTimestamp("exit_time").toInstant(),

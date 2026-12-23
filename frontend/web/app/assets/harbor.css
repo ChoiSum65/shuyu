@@ -13,18 +13,15 @@
 .hp-field{isolation:isolate;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .hp-field.movable{touch-action:none;cursor:grab}
 .hp-field.grabbing,.grabbing button{cursor:grabbing}
-.hp-world{transform-origin:0 0;will-change:transform}
+.hp-world{background:#fef8ec;overflow:hidden}
 :root{--relief:url(/art/relief.jpg)}
-.hp-vacant{display:grid;justify-items:center;align-content:center;text-align:center;min-height:calc(100svh - 240px);padding:64px 24px;background:linear-gradient(180deg,#fcfcfa7a,#fcfcfa 97%),var(--relief) center/cover}
+.hp-vacant{display:grid;justify-items:center;align-content:center;text-align:center;min-height:calc(100svh - 240px);padding:64px 24px;background:linear-gradient(180deg,#fcfcfa7a,#fcfcfa 97%),url(/art/celadon.jpg) center/cover}
 .hp-vacant h1{font:800 clamp(23px,3vw,36px)/1.5 var(--serif);color:var(--deep);margin-top:14px}
 .hp-vacant p,.hp-town-empty{font-size:14px;color:#566d61;margin:10px 0 23px}
 .hp-vacant .text-link{margin-top:15px;gap:5px;font-size:14px}
-.hp-world:before{content:"";position:absolute;inset:0;pointer-events:none;background:#f1f1e6 var(--relief) center/100% 100% no-repeat;mask-image:linear-gradient(#000 78%,transparent 100%);z-index:-2}
-.hp-world.glide{transition:transform .52s cubic-bezier(.22,.66,.24,.99)}
-/* 全景时仅淡化底图，缩放时把留白固定在文字下方。 */
-.hp-field.movable:after,.hp-field:not(.movable) .hp-world:after{content:"";position:absolute;pointer-events:none;inset:0;
- background:linear-gradient(0deg,var(--bg),transparent 8%),radial-gradient(ellipse 38% 55% at 4% 12%,#faf9f1fa 2%,#faf9f1df 36%,transparent 95%),linear-gradient(90deg,#faf9f1f7,#faf9f1f2 12%,#faf9f1df 21%,#faf9f163 28%,transparent 39%);z-index:-1}
-.hp-field.movable:after{z-index:1}
+.sea-chart:before{content:"";position:absolute;inset:-1px;pointer-events:none;background:linear-gradient(90deg,#fef8ec,transparent 6%,transparent 94%,#fef8ec),linear-gradient(#fef8ec,transparent 6%,transparent 94%,#fef8ec)}
+.hp-world:after{content:"";position:absolute;pointer-events:none;inset:0;
+ background:linear-gradient(0deg,var(--bg),transparent 8%),radial-gradient(ellipse 38% 55% at 4% 12%,#faf9f1fa 2%,#faf9f1df 36%,transparent 95%),linear-gradient(90deg,#faf9f1f7,#faf9f1f2 12%,#faf9f1df 21%,#faf9f163 28%,transparent 39%)}
 .hp-heading{position:absolute;top:9.5%;left:var(--gutter);z-index:2;user-select:none;pointer-events:none}
 .hp-heading h1{font:800 clamp(31px,3.07vw,52px)/1.38 var(--serif);color:#143f34;letter-spacing:.04em}
 .hp-heading p{font-size:clamp(14px,1.09vw,18px);margin-top:12px;color:#49675b;letter-spacing:.03em}
@@ -51,7 +48,7 @@
 .hp-line-base{stroke:#fff9eec7;stroke-width:5.5px}
 .hp-line-active{stroke:#cf652c;stroke-width:2.65px;stroke-dasharray:7 6;animation:hp-drift 15s linear infinite}
 @keyframes hp-drift{to{stroke-dashoffset:-260px}}
-.map-object{position:absolute;transform:translate(-50%,-50%) scale(var(--pinScale,1));transform-origin:center center;animation:hp-fade .27s both}
+.map-object{position:absolute;transform:translate(-50%,-50%);transform-origin:center center;animation:hp-fade .27s both}
 .hp-markers{pointer-events:none}
 .hp-markers>*{pointer-events:auto}
 .hp-town{width:26px;height:26px;z-index:2}
@@ -95,10 +92,9 @@
 .hp-face:after{content:"";position:absolute;bottom:13px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
 .hp-face:hover .avatar{transform:translateY(-3px) scale(1.19)}
 @keyframes hp-float{0%,100%{translate:0 0}50%{translate:0 -4px}}
-.hp-boat{z-index:5;pointer-events:none;filter:drop-shadow(1px 3px 2px #0b342b4f)}
-.hp-boat svg{animation:hp-bob 3.7s ease-in-out infinite}
+.hp-boat{top:0;left:0;will-change:transform;line-height:0;z-index:5;pointer-events:none;filter:drop-shadow(1px 3px 2px #0b342b4f)}
 @keyframes hp-bob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(7deg) translateY(-3px)}}
-.hp-still :is(.hp-routes path,.hp-boat svg,.hp-mini .cover,.hp-face .avatar),.hp-still .dest:before,.hp-still .dest:after{animation-play-state:paused}
+.hp-still :is(.hp-routes path,.hp-mini .cover,.hp-face .avatar),.hp-still .dest:before,.hp-still .dest:after{animation-play-state:paused}
 .hp-mini:focus-visible .cover,.hp-face:focus-visible .avatar{outline:3px solid #dc862c;outline-offset:3px}
 .hp-hint{position:absolute;pointer-events:none;background:#fffffb;box-shadow:var(--shade);border-radius:14px;max-width:231px;min-width:125px;padding:13px 16px;z-index:6;font-size:14px;animation:open .23s both}
 .hp-hint p{font-size:13px;line-height:1.65;max-height:88px;overflow:hidden;color:#617068;display:flex;gap:6px;align-items:center;margin-top:3px}

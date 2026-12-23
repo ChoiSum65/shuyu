@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {advance,cycle,received,statusLabel,type Book,type Stats,type Visit,type Selection} from '@shuyu/client-core'
+import {advance,cycle,storyCities,received,statusLabel,type Book,type Stats,type Visit,type Selection} from '@shuyu/client-core'
 const props=defineProps<{books:Book[],stats?:Stats,activity:Book[],picks:Book[]}>()
 const emit=defineEmits<{batch:[],reload:[]}>()
 const {panel,user,api,toast}=useAccount()
@@ -8,11 +8,12 @@ const modes={live:['live','漂流现场'],fresh:['sprout','新书出发'],next:[
 type Mode=keyof typeof modes
 const mode=ref<Mode>('live')
 const pool=ref<Book[]>(props.books)
+const frameCities=computed(()=>storyCities(pool.value))
 const current=ref<Book>(props.books[0]!)
 const index=computed(()=>pool.value.findIndex(b=>b.bookNo===current.value.bookNo))
 const joining=ref(false)
 const focus=ref(false),town=ref(''),log=ref(-1),highlight=ref(''),fold=ref(false)
-const paused=ref(false),progress=ref(0),dialog=ref(''),loading=ref(false)
+const paused=ref(false),progress=reactive({value:0}),dialog=ref(''),loading=ref(false)
 const cities=computed(()=>[...props.stats?.cities||[]].sort((a,b)=>a.localeCompare(b,'zh-CN')))
 const visit=ref<Visit>({here:[],past:[]})
 const groups=computed(()=>({here:visit.value.here,past:visit.value.past}))
@@ -227,7 +228,11 @@ function end(e:TouchEvent){
   touching.value=e.touches.length>0
   if(!start||!p||start.identifier!==p.identifier||touching.value||e.type==='touchcancel')return
   const x=p.clientX-start.clientX,y=p.clientY-start.clientY
-  if(handle&&Math.abs(y)>32&&Math.abs(y)>Math.abs(x)*1.3){
+  // Mobile browsers can suppress the synthetic click just after the handle moves.
+  // Consume a short tap here and keep the button click for mouse and keyboard.
+  if(handle&&e.cancelable&&Math.hypot(x,y)<8){
+    fold.value=!fold.value
+  }else if(handle&&Math.abs(y)>32&&Math.abs(y)>Math.abs(x)*1.3){
     fold.value=y>0
   }else if(!town.value&&Math.abs(x)>48&&Math.abs(x)>Math.abs(y)*1.5){
     change(x>0?-1:1)
@@ -239,7 +244,7 @@ function end(e:TouchEvent){
   <div class="hp-atlas">
     <section class="hp-scene" :class="{'hp-still':still,'hp-folded':fold}" aria-label="漂流地图" @focusin="keyboardPause"
       @keydown.left.prevent="change(-1)" @keydown.right.prevent="change(1)">
-      <RouteMap @interacting="mapBusy=$event" :book="current" :books="activity" :station="log" :progress="progress" :highlight="highlight" :town="town" @city="city" @stop="stop" @pick="pick" @find="dialog='探索城市'"/>
+      <RouteMap @interacting="mapBusy=$event" :book="current" :books="activity" :frame-cities="index<0?undefined:frameCities" :station="log" :clock="progress" :highlight="highlight" :town="town" @city="city" @stop="stop" @pick="pick" @find="dialog='探索城市'"/>
       <div class="hp-heading"><h1>此刻，书正在路上</h1>
         <p><b>{{stats?.books||books.length}}</b> 本书，在 <b>{{cities.length}}</b> 座城市间，连接 <b>{{stats?.readers||0}}</b> 位读者</p>
         <button class="hp-wind pill solid" @click="wind"><Glyph name="air" :size="20"/>随风漂流</button>

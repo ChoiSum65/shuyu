@@ -115,4 +115,5 @@ test('空候选和失效候选回退', async({page})=>{
   await page.route('**/api/v1/home?theme=live',route=>route.fulfill({json:{items:[]}}))
   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
   await expect(page.locator('h1')).toHaveText('暂时没有在漂流的书')
+  await expect(page.locator('.hp-vacant')).toHaveCSS('background-image',/celadon\.jpg/)
 })

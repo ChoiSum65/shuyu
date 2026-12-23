@@ -54,20 +54,24 @@ test('M7 三本连续航行帧间隔（移动视口）',async({page})=>{
   await page.setViewportSize({width:390,height:844})
   await page.goto('/')
   await expect(page.locator('.boat')).toBeVisible()
-  const result=await page.evaluate(()=>new Promise<{frames:number[],changes:number[]}>((resolve)=>{
+  const result=await page.evaluate(()=>new Promise<{frames:number[],changes:number[],views:string[]}>((resolve)=>{
     const frames:number[]=[],changes:number[]=[]
+    const views=new Set<string>()
     let last='',previous=0
     function frame(t:number){
       const title=document.querySelector('.hp-storybook h2')?.textContent
       if(title&&last!==title){last=title; changes.push(Math.round(t))}
       if(previous)frames.push(Math.round(t-previous))
       previous=t
-      if(changes.length===3)resolve({frames,changes})
+      const view=document.querySelector('.sea-chart')?.getAttribute('style')
+      if(view && changes.length && t - changes[0]! > 500)views.add(view)
+      if(changes.length>=3 && t - changes[2]! > 500)resolve({frames,changes,views:[...views]})
       else requestAnimationFrame(frame)
     }
     requestAnimationFrame(frame)
   }))
   writeFileSync('test-results/m7-frames.json',JSON.stringify(result))
+  expect(result.views).toHaveLength(1)
   console.log('Frame intervals',result.frames.length,Math.max(...result.frames),result.frames.filter(x=>x>50).length,result.changes)
 })
 test('M7 旧会话失效与诊断隔离',async({request})=>{

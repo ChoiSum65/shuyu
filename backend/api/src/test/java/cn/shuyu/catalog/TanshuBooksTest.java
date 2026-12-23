@@ -40,18 +40,33 @@ class TanshuBooksTest {
         assertEquals("黑马程序员著", edition.author());
         assertEquals("人民邮电出版社", edition.publisher());
         assertEquals("2021", edition.year());
-        assertEquals("科普", edition.category());
+        assertEquals("学习教育", edition.category());
         assertEquals("https://static.tanshuapi.com/isbn/202210/16466262306af163.jpg", edition.coverKey());
     }
 
     @Test
+    void mapCategoriesWithoutGuessingUnclassifiedBooks() {
+        assertEquals("小说", BookCategories.infer("I313.45", "", "", ""));
+        assertEquals("小说", BookCategories.infer("", "Science fiction", "", ""));
+        assertEquals("少儿绘本", BookCategories.infer("I287.45", "", "", ""));
+        assertEquals("历史传记", BookCategories.infer("", "传记", "", ""));
+        assertEquals("人文社科", BookCategories.infer("C91", "", "", ""));
+        assertEquals("经管职场", BookCategories.infer("F83", "", "", ""));
+        assertEquals("", BookCategories.infer("", "", "未知书名", ""));
+        assertEquals(java.util.List.of("人文社科","社科"), BookCategories.storedNames("社科"));
+        assertEquals(BookCategories.storedNames("科普科技"), BookCategories.storedNames("科普"));
+        assertTrue(BookCategories.supported("其他"));
+        assertFalse(BookCategories.supported("全部"));
+    }
+
+    @Test
     void mapsClcCategoriesAndRejectsUntrustedCoverHost() throws Exception {
-        assertEquals("心理", TanshuBooks.inferCategory("B842", "", "", ""));
-        assertEquals("文学", TanshuBooks.inferCategory("I247.5", "", "", ""));
-        assertEquals("艺术", TanshuBooks.inferCategory("J218.2", "", "", ""));
-        assertEquals("生活", TanshuBooks.inferCategory("TS972.1", "", "", ""));
-        assertEquals("科普", TanshuBooks.inferCategory("V271.4", "", "", ""));
-        assertEquals("社科", TanshuBooks.inferCategory("K207", "", "", ""));
+        assertEquals("心理成长", BookCategories.infer("B842", "", "", ""));
+        assertEquals("小说", BookCategories.infer("I247.5", "", "", ""));
+        assertEquals("艺术漫画", BookCategories.infer("J218.2", "", "", ""));
+        assertEquals("生活休闲", BookCategories.infer("TS972.1", "", "", ""));
+        assertEquals("科普科技", BookCategories.infer("V271.4", "", "", ""));
+        assertEquals("历史传记", BookCategories.infer("K207", "", "", ""));
 
         var untrustedCover = mapper.readTree("""
             {
@@ -68,7 +83,7 @@ class TanshuBooksTest {
             }
             """);
         var edition = TanshuBooks.parse(untrustedCover).orElseThrow();
-        assertEquals("文学", edition.category());
+        assertEquals("小说", edition.category());
         assertNull(edition.coverKey());
     }
 

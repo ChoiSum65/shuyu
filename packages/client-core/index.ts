@@ -1,3 +1,5 @@
+export { drawCeladon, type ChartContext, type MapView } from './celadon'
+import { CITY_ALIASES, CITY_CENTERS } from './city-centers'
 import type { components } from '@shuyu/contracts'
 import type { components as mpComponents } from '@shuyu/contracts/miniprogram'
 
@@ -114,7 +116,28 @@ export type ArchiveAction = components['schemas']['ArchiveAction']
 export type ArchiveImpact = components['schemas']['ArchiveImpact']
 
 // Shared cross-client constants and pure helpers (no DOM/browser/WeChat runtime APIs).
-export const BOOK_CATEGORIES = ['文学', '社科', '艺术', '生活', '心理', '科普'] as const
+export const BOOK_CATEGORIES = [
+  '小说', '文学', '历史传记', '人文社科', '心理成长', '艺术漫画',
+  '科普科技', '经管职场', '生活休闲', '少儿绘本', '学习教育', '其他',
+] as const
+
+const legacyCategories = new Map([
+  ['社科', '人文社科'], ['艺术', '艺术漫画'], ['生活', '生活休闲'],
+  ['心理', '心理成长'], ['科普', '科普科技'],
+])
+
+export function bookCategory(value: string): string {
+  const name = legacyCategories.get(value) ?? value
+  return (BOOK_CATEGORIES as readonly string[]).includes(name) ? name : ''
+}
+
+// Keep the selected category visible without displacing the More control.
+export function libraryShortcuts(value: string, count: 3 | 6 = 3): string[] {
+  const names: string[] = BOOK_CATEGORIES.slice(0, count)
+  const selected = bookCategory(value)
+  if (selected && !names.includes(selected)) names[count - 1] = selected
+  return names
+}
 export const BOOK_CONDITIONS = ['无问题', '泛黄', '磨损', '书写痕迹', '其他'] as const
 
 export type JacketTheme = 'ivory' | 'pine' | 'clay' | 'mist' | 'indigo'
@@ -137,25 +160,53 @@ export function bookTint(bookNo: string): string {
 }
 
 export type MapPoint = readonly [number, number]
-export const MAP_WORLD_WIDTH = 1860
-export const MAP_WORLD_HEIGHT = 846
-
-// Illustrative city coordinates aligned with Web RouteMap.vue (no device geolocation or address).
-export const MAP_CITY_POINTS: Readonly<Record<string, MapPoint>> = {
-  北京:[922,143], 天津:[1031,171], 大连:[1139,111], 长春:[1064,66], 哈尔滨:[1124,30],
-  青岛:[1187,239], 济南:[1038,237], 郑州:[868,294], 洛阳:[784,316], 西安:[667,329],
-  成都:[510,452], 重庆:[616,496], 宜昌:[738,430], 武汉:[864,434], 合肥:[956,367],
-  南京:[1067,364], 无锡:[1124,390], 苏州:[1166,376], 上海:[1236,402], 杭州:[1135,473],
-  宁波:[1227,462], 南昌:[974,521], 长沙:[822,545], 贵阳:[613,602], 昆明:[494,652],
-  桂林:[706,630], 南宁:[637,712], 广州:[820,690], 珠海:[830,766], 深圳:[908,741],
-  厦门:[1064,671], 福州:[1150,588]
+// Terrain grid: 45°E–165°E, 72°N–3°S. Keep both clients in these world units.
+export const MAP_WORLD_WIDTH = 2400
+export const MAP_WORLD_HEIGHT = 1800
+function projectCity(lon: number, lat: number): MapPoint {
+  return [(lon - 45) * MAP_WORLD_WIDTH / 120, (72 - lat) * MAP_WORLD_HEIGHT / 75]
 }
 
-export function cityCoordinate(city: string): MapPoint {
-  const preset = MAP_CITY_POINTS[city]
-  if (preset) return preset
-  const seed = Array.from(city).reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 0)
-  return [575 + (seed % 560), 215 + (Math.floor(seed / 29) % 420)]
+const cityPoints = new Map<string, MapPoint>()
+for (const [name, center] of Object.entries(CITY_CENTERS)) {
+  const point = projectCity(...center)
+  cityPoints.set(name, point)
+  if (name.endsWith('地区')) cityPoints.set(name.slice(0, -2), point)
+}
+for (const [full, short] of Object.entries(CITY_ALIASES)) {
+  const point = cityPoints.get(short)!
+  cityPoints.set(full, point)
+  if (full.endsWith('自治州') && short !== '海南州') cityPoints.set(short.slice(0, -1), point)
+}
+
+export function cityCoordinate(city: string): MapPoint | undefined {
+  const name = city.trim()
+  return cityPoints.get(name) ?? cityPoints.get(name.replace(/市$/, ''))
+}
+
+// A playlist shares one frame, independent of which voyage is playing.
+export function storyCities(books: readonly Book[]): string[] {
+  return [...new Set(books.flatMap(book => book.stations.map(station => station.city)))]
+}
+
+// The viewport is the unobstructed rectangle after reserving the story panel and controls.
+export function fitMap(cities: readonly string[], width: number, height: number) {
+  const points = cities.map(cityCoordinate).filter((p): p is MapPoint => p !== undefined)
+  if (!points.length) {
+    // Full extent already includes the islands and margins beyond the outermost stops.
+    const [west, north] = projectCity(73, 54)
+    const [east, south] = projectCity(136, 3)
+    return { cx: (west + east) / 2, cy: (north + south) / 2,
+      scale: Math.min(Math.max(1, width) / (east - west), Math.max(1, height) / (south - north)) }
+  }
+  const xs = points.map(p => p[0]), ys = points.map(p => p[1])
+  const left = Math.min(...xs), top = Math.min(...ys)
+  const right = Math.max(...xs), bottom = Math.max(...ys)
+  const w = right - left, h = bottom - top
+  // A quadratic bow extends at most half of the perpendicular control offset.
+  const scale = Math.min(3, Math.max(1, width) / Math.max(175, w + h * .23),
+    Math.max(1, height) / Math.max(110, h + w * .28))
+  return { cx: (left + right) / 2, cy: (top + bottom) / 2, scale }
 }
 
 export interface RouteLeg {
@@ -175,9 +226,10 @@ export function buildRouteLegs(stations: readonly Station[]): RouteLeg[] {
   for (let i = 1; i < stations.length; i++) {
     const prev = stations[i - 1]!
     const curr = stations[i]!
-    if (prev.city === curr.city) continue
-    const [x1, y1] = cityCoordinate(prev.city)
-    const [x2, y2] = cityCoordinate(curr.city)
+    const start = cityCoordinate(prev.city), end = cityCoordinate(curr.city)
+    if (!start || !end || start === end) continue
+    const [x1, y1] = start
+    const [x2, y2] = end
     const returning = curr.kind === 'RETURN'
     const cx = (x1 + x2) / 2 + (y2 - y1) * 0.23
     const cy = (y1 + y2) / 2 - (x2 - x1) * 0.28
@@ -194,10 +246,21 @@ export interface BoatSample {
   readonly angleRad: number
 }
 
+// Ramp speed up and down at each stop so turns and returns have no velocity jump.
+export function boatLegProgress(count: number, progress: number): number {
+  const position = Math.max(0, Math.min(1, progress * 1.08)) * count
+  const leg = Math.floor(position)
+  const t = position - leg
+  const ramp = 0.09
+  const speed = 1 / (1 - ramp)
+  if (t < ramp) return leg + speed * t * t / (2 * ramp)
+  if (t > 1 - ramp) return leg + 1 - speed * (1 - t) ** 2 / (2 * ramp)
+  return leg + speed * (t - ramp / 2)
+}
+
 export function sampleBoatPoint(legs: readonly RouteLeg[], progress: number): BoatSample | null {
   if (!legs.length) return null
-  const clamped = Math.max(0, Math.min(1, progress))
-  const scaled = Math.min(1, clamped * 1.08) * legs.length
+  const scaled = boatLegProgress(legs.length, progress)
   const legIndex = Math.min(Math.floor(scaled), legs.length - 1)
   const leg = legs[legIndex]!
   const t = Math.max(0, Math.min(1, scaled - legIndex))

@@ -87,7 +87,7 @@ function startMp2HarnessServer(apiOrigin) {
         const rel = url.pathname.slice('/mp-assets/'.length).replace(/\.\./g, '')
         const abs = path.join(distDir, 'assets', rel)
         const ext = path.extname(abs).toLowerCase()
-        res.writeHead(200, { 'Content-Type': ext === '.png' ? 'image/png' : 'image/jpeg' })
+        res.writeHead(200, { 'Content-Type': ext === '.svg' ? 'image/svg+xml' : ext === '.png' ? 'image/png' : 'image/jpeg' })
         res.end(fs.readFileSync(abs))
         return
       }
@@ -207,7 +207,7 @@ function startMp2HarnessServer(apiOrigin) {
 
   const root = document.getElementById('app');
 
-  if (screen === 'library-grid' || screen === 'library-list' || screen === 'library-filter') {
+  if (screen === 'library-categories' || screen === 'library-grid' || screen === 'library-list' || screen === 'library-filter') {
     const isList = screen === 'library-list';
     const isFilter = screen === 'library-filter';
     const q = isList ? '山茶' : '';
@@ -218,8 +218,11 @@ function startMp2HarnessServer(apiOrigin) {
     ]);
     const savedSet = new Set((rels.items || []).filter(i => i.saved).map(i => i.bookNo));
     const now = Date.now();
-    const cats = ['全部', ...core.BOOK_CATEGORIES];
-    const catsHtml = cats.map((c, idx) => '<div class="cat-pill ' + (idx === 0 ? 'cat-active' : '') + '"><span>' + esc(c) + '</span></div>').join('');
+    const expanded = screen === 'library-categories'
+    const selected = expanded ? '科普科技' : '全部'
+    const pill = name => '<div class="cat-pill ' + (name === selected ? 'cat-active' : '') + '"><span class="cat-text">' + esc(name) + '</span></div>'
+    const catsHtml = pill('全部') + '<div class="cat-grid">' +
+      (expanded ? core.BOOK_CATEGORIES : core.libraryShortcuts(selected)).map(pill).join('') + '</div>'
 
     const cardsHtml = isList
       ? '<div class="list-collection">' + pageData.items.slice(0, 6).map(b => {
@@ -260,7 +263,8 @@ function startMp2HarnessServer(apiOrigin) {
     root.innerHTML = '<div class="library-page" style="padding-bottom:76px">' + renderNav('tab', '书库', true) +
       '<div class="search-wrap"><div class="search-box"><span class="search-icon">⌕</span><input class="search-input" value="' + esc(q) + '" placeholder="搜索书名或作者"/>' + (q ? '<div class="search-clear">✕</div>' : '') + '</div></div>' +
       (q ? '' : '<div class="discovery-banner"><span class="discovery-title serif">让好书，漂向下一站</span><button class="discovery-random-btn"><span>随机遇见一本 ›</span></button></div>') +
-      '<div class="lib-sticky-bar"><div class="cat-scroll" style="overflow-x:auto"><div class="cat-row">' + catsHtml + '</div></div>' +
+      '<div class="lib-sticky-bar"><div class="cat-bar ' + (expanded ? 'cat-expanded' : '') + '">' + catsHtml +
+      '<div class="cat-more">' + (expanded ? '收起 ▴' : '更多 ▾') + '</div></div>' +
       '<div class="tools-row"><div class="tool-trigger ' + (isFilter?'tool-selected':'') + '"><span>筛选</span>' + (isFilter?'<span class="filter-badge">1</span>':'') + '</div>' +
       '<div class="tool-trigger"><span>最新上架 ▾</span></div><span class="tools-count">' + pageData.total + ' 本</span>' +
       '<div class="view-switch"><div class="view-btn ' + (!isList?'view-active':'') + '">⊞</div><div class="view-btn ' + (isList?'view-active':'') + '">☰</div></div></div>' +
@@ -344,12 +348,10 @@ function startMp2HarnessServer(apiOrigin) {
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
     ctx.scale(2, 2);
-    const relief = new Image();
-    await new Promise(resolve => { relief.onload = resolve; relief.onerror = resolve; relief.src = '/mp-assets/relief.jpg'; });
     window.ShuyuMapEngine.drawHarborMap({
       ctx, width: vw, height: mapH, book: homeRes.items[0],
       allCities: homeRes.stats.cities || [], selectedTown: city, selectedStation: -1,
-      progress: 0.45, camera: { zoom: 1, panX: 0, panY: 0 }, terrainImage: relief.complete && relief.naturalWidth ? relief : null,
+      progress: 0.45, camera: { zoom: 1, panX: 0, panY: 0 },
       nowMs: 1200, reducedMotion: false,
     });
   }
@@ -685,6 +687,7 @@ async function run() {
 
     const shotPlan = [
       { screen: 'home-city', w: 390, h: 844, extra: `&city=${encodeURIComponent('杭州')}` },
+      { screen: 'library-categories', w: 390, h: 844, extra: '' },
       { screen: 'library-grid', w: 390, h: 844, extra: `&token=${encodeURIComponent(freshAlphaToken)}` },
       { screen: 'library-grid', w: 360, h: 667, extra: `&token=${encodeURIComponent(freshAlphaToken)}` },
       { screen: 'library-grid', w: 430, h: 932, extra: `&token=${encodeURIComponent(freshAlphaToken)}` },
@@ -705,6 +708,14 @@ async function run() {
         clientWidth: document.documentElement.clientWidth,
       }))
       assert.equal(metrics.overflowX, false, `Horizontal overflow on ${item.screen} at ${item.w}px`)
+      if (item.screen === 'library-categories') {
+        const items = mpPage.locator('.cat-grid .cat-pill')
+        assert.equal(await items.count(), 12)
+        assert.equal(await mpPage.locator('.cat-active').textContent(), '科普科技')
+        const rows = await items.evaluateAll(els => els.map(el => el.getBoundingClientRect().top))
+        assert.equal(new Set(rows).size, 3)
+        assert.equal(await mpPage.locator('.cat-grid img').count(), 0)
+      }
       summary.responsiveChecks[`${item.screen}_${item.w}`] = metrics
       const shotName = `mp-${item.screen}-${item.w}.png`
       await mpPage.screenshot({ path: path.join(evidenceDir, shotName) })

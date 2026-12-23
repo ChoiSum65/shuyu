@@ -1,5 +1,6 @@
 import {
   activeStories,
+  storyCities,
   pickStoryStation,
   received,
   statusLabel,
@@ -37,6 +38,7 @@ import {
   PlaybackController,
   clampPan,
   clampZoom,
+  createChartCache,
   drawHarborMap,
   hitTestMap,
   type HitTarget,
@@ -166,6 +168,7 @@ Page({
 
   // Runtime non-reactive state (never sent through setData on animation frames)
   pool: [] as Book[],
+  frameCities: [] as string[],
   activityBooks: [] as Book[],
   shownPickNos: [] as string[],
   currentBook: null as Book | null,
@@ -183,7 +186,7 @@ Page({
   canvasHeight: 250,
   canvasLeft: 0,
   canvasTop: 0,
-  terrainImage: null as unknown | null,
+  drawChart: undefined as ReturnType<typeof createChartCache> | undefined,
   hitTargets: [] as HitTarget[],
   rafId: 0,
   reducedMotion: false,
@@ -234,7 +237,7 @@ Page({
     this.gate.invalidate()
     this.canvasNode = null
     this.canvasCtx = null
-    this.terrainImage = null
+    this.drawChart = undefined
   },
 
   initCanvas() {
@@ -261,15 +264,15 @@ Page({
         this.canvasLeft = entry.left || 0
         this.canvasTop = entry.top || 0
 
-        const img = canvas.createImage()
-        img.onload = () => {
-          this.terrainImage = img
-          this.renderCanvasFrame(Date.now())
+        this.drawChart = undefined
+        if (typeof wx.createOffscreenCanvas === 'function') {
+          const layer = wx.createOffscreenCanvas({ type: '2d', width: canvas.width, height: canvas.height })
+          const surface = layer.getContext('2d') as unknown as MapCanvasContext2D | null
+          if (surface) {
+            surface.scale(dpr, dpr)
+            this.drawChart = createChartCache(layer, surface)
+          }
         }
-        img.onerror = () => {
-          this.terrainImage = null
-        }
-        img.src = '/assets/relief.jpg'
 
         this.renderCanvasFrame(Date.now())
         this.ensureAnimationLoop()
@@ -311,12 +314,13 @@ Page({
       width: this.canvasWidth,
       height: this.canvasHeight,
       book: this.currentBook,
+      frameCities: this.frameCities,
       allCities: this.data.allCities,
       selectedTown: this.data.selectedTown,
       selectedStation: this.selectedStation,
       progress: this.playback.progress,
       camera: this.camera,
-      terrainImage: this.terrainImage,
+      drawChart: this.drawChart,
       nowMs,
       reducedMotion: this.reducedMotion,
     })
@@ -335,6 +339,7 @@ Page({
       if (!valid()) return
       const liveItems = activeStories(home.items)
       this.pool = liveItems
+      this.frameCities = storyCities(liveItems)
       this.activityBooks = activeStories(activity.items)
       const stats: Stats = home.stats
       const sortedCities = [...(stats.cities || [])].sort((a, b) => a.localeCompare(b, 'zh-CN'))
@@ -594,7 +599,6 @@ Page({
     this.currentIndex = this.playback.nextIndex(this.currentIndex, delta, this.pool.length)
     this.currentBook = this.pool[this.currentIndex]!
     this.selectedStation = -1
-    this.camera = { zoom: 1, panX: 0, panY: 0 }
     this.playback.resetProgress()
     if (this.data.activityList.length) {
       this.tickerIndex = this.playback.nextIndex(this.tickerIndex, delta, this.data.activityList.length)
@@ -634,6 +638,7 @@ Page({
         return
       }
       this.pool = liveItems
+      this.frameCities = storyCities(liveItems)
       this.currentIndex = 0
       this.currentBook = liveItems[0]!
       this.selectedStation = -1
@@ -670,6 +675,7 @@ Page({
       }
       this.pushHistory()
       this.currentBook = pick
+      this.frameCities = storyCities([...this.pool, pick])
       this.selectedStation = -1
       this.camera = { zoom: 1, panX: 0, panY: 0 }
       this.playback.userPaused = false
@@ -814,6 +820,7 @@ Page({
     if (found) {
       this.currentBook = found
       this.currentIndex = this.pool.indexOf(found)
+      this.frameCities = storyCities(this.pool)
     }
     this.selectedStation = snap.stationIndex
     this.playback.userPaused = snap.userPaused
@@ -839,6 +846,7 @@ Page({
       }
       this.pushHistory()
       this.currentBook = book
+      this.frameCities = storyCities([...this.pool, book])
       this.selectedStation = latestStation ? book.stations.length - 1 : pickStoryStation(book).index
       this.camera = { zoom: 1, panX: 0, panY: 0 }
       this.playback.setBlocker('city', false)
@@ -1005,6 +1013,7 @@ Page({
     const nextZoom = clampZoom(this.camera.zoom * (dir > 0 ? 1.3 : 1 / 1.3))
     const factor = nextZoom / this.camera.zoom
     this.camera = {
+      overview: this.camera.overview,
       zoom: nextZoom,
       panX: clampPan(this.camera.panX * factor, nextZoom, 210),
       panY: clampPan(this.camera.panY * factor, nextZoom, 170),
@@ -1013,7 +1022,7 @@ Page({
   },
 
   onResetMap() {
-    this.camera = { zoom: 1, panX: 0, panY: 0 }
+    this.camera = { overview: true, zoom: 1, panX: 0, panY: 0 }
     this.renderCanvasFrame(Date.now())
   },
 
@@ -1048,6 +1057,7 @@ Page({
       const dist = Math.hypot(p0.x - p1.x, p0.y - p1.y)
       const nextZoom = clampZoom((this.touchOriginCamera.zoom * dist) / this.touchStartDist)
       this.camera = {
+        overview: this.camera.overview,
         zoom: nextZoom,
         panX: clampPan(this.touchOriginCamera.panX, nextZoom, 210),
         panY: clampPan(this.touchOriginCamera.panY, nextZoom, 170),
@@ -1063,6 +1073,7 @@ Page({
     if (!this.touchMoved && Math.hypot(dx, dy) < 6) return
     this.touchMoved = true
     this.camera = {
+      overview: this.camera.overview,
       zoom: this.touchOriginCamera.zoom,
       panX: clampPan(this.touchOriginCamera.panX + dx, this.touchOriginCamera.zoom, 210),
       panY: clampPan(this.touchOriginCamera.panY + dy, this.touchOriginCamera.zoom, 170),

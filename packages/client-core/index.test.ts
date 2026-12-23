@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { CITY_CENTERS } from './city-centers'
 import { describe, expect, it } from 'vitest'
 import {
   activeStories,
@@ -6,12 +8,16 @@ import {
   avatarSpritePosition,
   blockMessage,
   blockTitle,
+  boatLegProgress,
   bookJacket,
   bookTint,
   buildJourneyLog,
   buildRouteLegs,
   chinaTime,
   cityCoordinate,
+  fitMap,
+  MAP_WORLD_WIDTH,
+  MAP_WORLD_HEIGHT,
   codePointLength,
   cycle,
   describeCoverPreview,
@@ -33,6 +39,9 @@ import {
   validateAddressDraft,
   validateBookPublicText,
   validateProfileDraft,
+  BOOK_CATEGORIES,
+  bookCategory,
+  libraryShortcuts,
   validatePublishDraft,
   validLibraryStatuses,
   type Book,
@@ -123,9 +132,48 @@ describe('跨端共享地图、装帧与规则函数', () => {
     expect(Number.isFinite(mid!.y)).toBe(true)
   })
 
-  it('未知城市生成确定性坐标，已知城市命中精确点位', () => {
-    expect(cityCoordinate('杭州')).toEqual([1135, 473])
-    expect(cityCoordinate('大理')).toEqual(cityCoordinate('大理'))
+  it('小船过站与返程时平滑减速，进度不跳变或倒退', () => {
+    const sample = (t: number) => boatLegProgress(2, t / 2.16)
+    let previous = 0
+    for (let step = 0; step <= 2000; step++) {
+      const value = sample(step / 1000)
+      expect(value).toBeGreaterThanOrEqual(previous)
+      expect(value - previous).toBeLessThan(.0011)
+      previous = value
+    }
+    expect(sample(1)).toBe(1)
+    expect(sample(1.001) - sample(.999)).toBeLessThan(.00002)
+    expect(boatLegProgress(2, 1)).toBe(2)
+    expect(boatLegProgress(0, .6)).toBe(0)
+  })
+
+  it('覆盖地区表的每个城市，城市中心投影互不重复并位于全国全景内', () => {
+    const sql = readFileSync(new URL('../../backend/api/src/main/resources/db/migration/V004__regions_and_addresses.sql', import.meta.url), 'utf8')
+    const cities = Array.from(sql.matchAll(/^\('[^']+','([^']+)',/gm), row => row[1]!)
+    expect(cities.length).toBeGreaterThan(390)
+    expect(cities.filter(name => !cityCoordinate(name))).toEqual([])
+    expect(new Set(cities.map(cityCoordinate).map(p => p?.join(','))).size).toBe(cities.length)
+    const { cx, cy, scale } = fitMap([], 260, 130)
+    for (const name of cities) {
+      const [x, y] = cityCoordinate(name)!
+      expect(x).toBeGreaterThan(0)
+      expect(x).toBeLessThan(MAP_WORLD_WIDTH)
+      expect(y).toBeGreaterThan(0)
+      expect(y).toBeLessThan(MAP_WORLD_HEIGHT)
+      expect(Math.abs(x-cx)*scale).toBeLessThan(130)
+      expect(Math.abs(y-cy)*scale).toBeLessThan(65)
+    }
+    expect(CITY_CENTERS['杭州']![0]).toBeCloseTo(120.2, 0)
+    expect(cityCoordinate('喀什')![0]).toBeLessThan(cityCoordinate('拉萨')![0])
+    expect(cityCoordinate('哈尔滨')![1]).toBeLessThan(cityCoordinate('三沙')![1])
+    expect(cityCoordinate('大理')).toEqual(cityCoordinate('大理白族自治州'))
+    expect(cityCoordinate(' 杭州市 ')).toEqual(cityCoordinate('杭州'))
+  })
+
+  it('缺失坐标不补点，不跨过未知站连线，同地别名不画零长航段', () => {
+    for (const name of ['', '海南', '未录入', '__proto__', 'constructor']) expect(cityCoordinate(name)).toBeUndefined()
+    const stations = ['喀什地区', '未录入', '杭州', '杭州市', '厦门'].map(city => ({ ...sample.stations[0]!, city }))
+    expect(buildRouteLegs(stations).map(l => [l.fromCity,l.toCity])).toEqual([['杭州市','厦门']])
   })
 
   it('故事选站优先最近一条带留言的接书站，否则回退首站', () => {
@@ -320,6 +368,25 @@ describe('MP3 放书与编辑校验、封面优先级与四类排队阻塞标题
     }
     const okOpts = { regionsLoaded: true, uploadingCount: 0, hasFailedPhoto: false }
     expect(validatePublishDraft(validInput, okOpts)).toBeNull()
+    expect(new Set(BOOK_CATEGORIES).size).toBe(12)
+    for (const category of BOOK_CATEGORIES) {
+      expect(validatePublishDraft({ ...validInput, category }, okOpts)).toBeNull()
+    }
+    for (const category of ['', '全部', '未分类']) {
+      expect(validatePublishDraft({ ...validInput, category }, okOpts)?.field).toBe('category')
+    }
+    expect(bookCategory('生活')).toBe('生活休闲')
+    expect(bookCategory('社科')).toBe('人文社科')
+    expect(bookCategory('未知')).toBe('')
+    expect(libraryShortcuts('全部')).toEqual(['小说','文学','历史传记'])
+    expect(libraryShortcuts('社科')).toEqual(['小说','文学','人文社科'])
+    for (const count of [3, 6] as const) {
+      for (const name of BOOK_CATEGORIES) {
+        const shortcuts = libraryShortcuts(name, count)
+        expect(new Set(shortcuts).size).toBe(count)
+        expect(shortcuts).toContain(name)
+      }
+    }
 
     // Photo busy / failed
     expect(validatePublishDraft(validInput, { ...okOpts, uploadingCount: 1 })?.field).toBe('photos')

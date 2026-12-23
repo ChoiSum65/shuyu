@@ -1,5 +1,7 @@
 package cn.shuyu.discovery;
 
+import cn.shuyu.catalog.BookCategories;
+
 import java.security.Principal;
 import java.util.*;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -41,8 +43,8 @@ class DiscoveryController {
     @GetMapping("/books/{no}/neighbors")
     Map<String,?> neighbors(@PathVariable String no,@RequestParam Map<String,String> q){
         var book=catalog.detail(no);
-        var related=catalog.select("b.active AND b.title<>:title",Map.of("title",book.title(),"category",book.category()),
-                "(b.category=:category) DESC,b.published_at DESC,b.book_no",3,0);
+        var related=catalog.select("b.active AND b.title<>:title",Map.of("title",book.title(),"category",BookCategories.storedNames(book.category())),
+                "(b.category IN (:category)) DESC,b.published_at DESC,b.book_no",3,0);
         return Map.of("items",catalog.neighbors(no,q),"related",related);
     }
 

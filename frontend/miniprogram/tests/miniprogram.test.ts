@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Book } from '@shuyu/client-core'
+import { storyCities, type Book } from '@shuyu/client-core'
 import {
   PlaybackController,
   computeViewportTransform,
+  createChartCache,
   drawHarborMap,
   hitTestMap,
   type MapCanvasContext2D,
@@ -79,6 +80,8 @@ function createMockCanvas2d(): MapCanvasContext2D {
     clearRect: vi.fn(),
     fillRect: vi.fn(),
     createLinearGradient: vi.fn(() => grad),
+    createRadialGradient: vi.fn(() => grad),
+    bezierCurveTo: vi.fn(),
     save: vi.fn(),
     restore: vi.fn(),
     beginPath: vi.fn(),
@@ -136,6 +139,70 @@ describe('MP0-1 首页航行状态机与 Canvas 地图引擎', () => {
     expect(ctrl.step(9200, 2).advanced).toBe(false)
   })
 
+  it('底图只在相机变化时重绘，不随船的动画逐帧绘制', () => {
+    const ctx = createMockCanvas2d(), surface = createMockCanvas2d()
+    const paint = createChartCache({}, surface)
+    const view = { scale: 1, offsetX: -1350, offsetY: -910 }
+    paint(ctx, 320, 200, view)
+    paint(ctx, 320, 200, { ...view })
+    expect(surface.fillRect).toHaveBeenCalledTimes(1)
+    paint(ctx, 320, 200, { ...view, scale: 2 })
+    paint(ctx, 320, 200, { ...view, offsetX: -1300 })
+    expect(surface.fillRect).toHaveBeenCalledTimes(3)
+    expect(ctx.drawImage).toHaveBeenCalledTimes(4)
+  })
+
+  it('不同跨度的故事共用同一幅底图，切书时保留各自的可点击站点', () => {
+    const ctx = createMockCanvas2d(), surface = createMockCanvas2d()
+    const drawChart = createChartCache({}, surface)
+    const books = [['成都', '南京'], ['广州'], ['苏州', '杭州']].map(cities => createBook({
+      stations: cities.map(city => ({ city, date: '2026-05-01', kind: 'PUBLISH', reader: '一苇' })),
+    }))
+    const frameCities = storyCities(books)
+    for (const book of books) {
+      const hits = drawHarborMap({
+        ctx, drawChart, width: 390, height: 250, book, frameCities, allCities: [],
+        selectedTown: '', selectedStation: -1, progress: .5,
+        camera: { zoom: 1, panX: 0, panY: 0 }, nowMs: 0, reducedMotion: true,
+      })
+      expect(hits.map(hit => hit.city)).toEqual(book.stations.map(s => s.city))
+      for (const { x, y } of hits) expect(x > 0 && x < 390 && y > 0 && y < 250).toBe(true)
+    }
+    expect(surface.fillRect).toHaveBeenCalledTimes(1)
+  })
+
+  it('全国长路线和未知站点不会产生越界或虚构的点击目标', () => {
+    for (const cities of [['喀什地区', '大兴安岭地区', '三沙'], ['未知站点']]) {
+      const book = createBook({
+        stations: cities.map(city => ({ city, date: '2026-05-01', kind: 'PUBLISH', reader: '一苇' })),
+      })
+      const hits = drawHarborMap({
+        ctx: createMockCanvas2d(), width: 320, height: 200, book, allCities: ['未录入'],
+        selectedTown: '', selectedStation: -1, progress: .5,
+        camera: { zoom: 1, panX: 0, panY: 0 }, nowMs: 0, reducedMotion: true,
+      })
+      expect(hits.map(hit => hit.city)).toEqual(cities.length === 1 ? [] : cities)
+      for (const { x, y } of hits) {
+        expect(x > 0 && x < 320 && y > 0 && y < 200).toBe(true)
+      }
+    }
+  })
+
+  it('全景密集站点省略文字时保留点位并恢复画布状态', () => {
+    const ctx = createMockCanvas2d()
+    const cities = ['深圳', '香港', '珠海', '澳门', '广州', '东莞', '中山', '佛山']
+    const book = createBook({
+      stations: cities.map(city => ({ city, date: '2026-05-01', kind: 'RECEIVE', reader: '一苇' })),
+    })
+    const hits = drawHarborMap({
+      ctx, width: 320, height: 200, book, allCities: [], selectedTown: '', selectedStation: -1,
+      camera: { overview: true, zoom: 1, panX: 0, panY: 0 }, progress: 0, nowMs: 0, reducedMotion: true,
+    })
+    expect(hits.map(hit => hit.city)).toEqual(cities)
+    expect(vi.mocked(ctx.fillText).mock.calls.length).toBeLessThan(cities.length)
+    expect(ctx.restore).toHaveBeenCalledTimes(vi.mocked(ctx.save).mock.calls.length)
+  })
+
   it('单城、苏杭短程与借阅返程均正常绘制并产出可命中站点', () => {
     const ctx = createMockCanvas2d()
     const singleCity = createBook({
@@ -151,7 +218,6 @@ describe('MP0-1 首页航行状态机与 Canvas 地图引擎', () => {
       selectedStation: -1,
       progress: 0.4,
       camera: { zoom: 1, panX: 0, panY: 0 },
-      terrainImage: null,
       nowMs: 1200,
       reducedMotion: false,
     })
@@ -175,7 +241,6 @@ describe('MP0-1 首页航行状态机与 Canvas 地图引擎', () => {
       selectedStation: -1,
       progress: 0.65,
       camera: { zoom: 1.2, panX: 0, panY: 0 },
-      terrainImage: null,
       nowMs: 2400,
       reducedMotion: false,
     })

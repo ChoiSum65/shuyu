@@ -1,6 +1,7 @@
 import {
   BOOK_CATEGORIES,
   LIBRARY_SORTS,
+  libraryShortcuts,
   bookTint,
   isLiveStatus,
   libraryModeOptionLabel,
@@ -77,7 +78,9 @@ Page({
     page: 1,
     hasMore: false,
     items: [] as LibraryCard[],
-    categories: CATEGORIES,
+    categories: BOOK_CATEGORIES,
+    categoriesOpen: false,
+    shortcuts: libraryShortcuts('全部'),
     sorts: LIBRARY_SORTS,
     sheetMode: '' as '' | 'filter' | 'sort',
     draftMode: '',
@@ -300,10 +303,14 @@ Page({
     }
   },
 
+  onToggleCategories() {
+    this.setData({ categoriesOpen: !this.data.categoriesOpen })
+  },
+
   onSelectCategory(e: WechatMiniprogram.BaseEvent) {
     const category = String(e.currentTarget.dataset.cat || '全部')
-    if (category === this.data.category) return
-    this.setData({ category })
+    if (!CATEGORIES.includes(category) || category === this.data.category) return
+    this.setData({ category, shortcuts: libraryShortcuts(category) })
     this.syncConditionIndicators()
     void this.loadPage(1, false)
   },
@@ -419,7 +426,7 @@ Page({
   onRemoveChip(e: WechatMiniprogram.BaseEvent) {
     const key = String(e.currentTarget.dataset.key || '')
     if (key === 'q') this.setData({ q: '' })
-    else if (key === 'category') this.setData({ category: '全部' })
+    else if (key === 'category') this.setData({ category: '全部', shortcuts: libraryShortcuts('全部') })
     else if (key === 'mode') this.setData({ modeFilter: '' })
     else if (key === 'status') this.setData({ statusFilter: 'ACTIVE' })
     else if (key === 'city') this.setData({ cityFilter: '' })
@@ -431,7 +438,7 @@ Page({
   onClearAllConditions() {
     if (this.searchTimer) clearTimeout(this.searchTimer as ReturnType<typeof setTimeout>)
     // V08-06: reset search, category & filters while preserving current sort and grid/list view.
-    this.setData({ q: '', category: '全部', modeFilter: '', statusFilter: 'ACTIVE', cityFilter: '' })
+    this.setData({ q: '', category: '全部', shortcuts: libraryShortcuts('全部'), categoriesOpen: false, modeFilter: '', statusFilter: 'ACTIVE', cityFilter: '' })
     this.syncConditionIndicators()
     void this.loadPage(1, false)
   },

@@ -204,6 +204,17 @@
   border: 2rpx solid transparent;
 }
 
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12rpx;
+}
+.category-grid .choice-chip {
+  text-align: center;
+  padding: 16rpx 0;
+  white-space: nowrap;
+}
+
 .choice-chosen {
   border-color: #82b69b;
   background-color: #e4f1e8;

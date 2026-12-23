@@ -2,7 +2,7 @@
 
 从这里打开项目进行开发。一个独立 Git 仓库管理 Web、微信小程序、API 和运维配置，三端分别构建。Web 与 API 分进程运行。需求、原型、竞品分析、技术方案继续保存在 [P0 产品工作区](../../图书漂流平台/PRD细化/P0/)。
 
-[开发约定](AGENTS.md) · [操作技能](SKILLS.md) · [前端功能](frontend/功能说明.md) · [后端功能](backend/功能说明.md) · [部署准备](ops/README.md) · [迁移验收](docs/engineering/迁移验收.md)
+[开发约定](AGENTS.md) · [操作技能](SKILLS.md) · [前端功能](frontend/功能说明.md) · [后端功能](backend/功能说明.md) · [云端部署与运维](ops/README.md) · [迁移验收](docs/engineering/迁移验收.md)
 
 ## 从任务找到目录
 
